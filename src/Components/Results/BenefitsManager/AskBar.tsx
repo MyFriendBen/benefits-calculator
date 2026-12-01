@@ -39,13 +39,13 @@ const AskBar = ({ answer }: AskBarProps) => {
         <SearchIcon className="bm-ask-icon" aria-hidden="true" />
         <input
           type="text"
-          aria-label="Ask a question about your benefits"
+          aria-label="Ask Benji a question about your benefits"
           placeholder='Ask a question — "Will SNAP change if I pick up more hours?"'
           value={question}
           onChange={(e) => setQuestion(e.target.value)}
         />
         <button type="submit" className="bm-ask-btn" disabled={question.trim() === ''}>
-          Ask
+          Ask Benji
         </button>
       </form>
       {exchange && (

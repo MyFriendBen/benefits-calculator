@@ -15,8 +15,8 @@ import {
   withHouseholdMonthlyIncome,
 } from './householdFinances';
 
-/** When any recalculation last ran, and when income itself was last changed here. */
-export type LastUpdate = { at: string; incomeAt: string | null } | null;
+/** When any recalculation last ran, and when income and savings were last changed here. */
+export type LastUpdate = { at: string; incomeAt: string | null; savingsAt?: string | null } | null;
 export type SaveStatus = 'idle' | 'saving' | 'error';
 
 const accountsKey = (uuid: string) => `benefits-manager-demo-accounts-${uuid}`;
@@ -99,7 +99,11 @@ export function useHouseholdFinances(uuid: string) {
         await refetchResults();
         setBaseline(before);
         const now = new Date().toISOString();
-        setLastUpdate((prev) => ({ at: now, incomeAt: what === 'income' ? now : prev?.incomeAt ?? null }));
+        setLastUpdate((prev) => ({
+          at: now,
+          incomeAt: what === 'income' ? now : prev?.incomeAt ?? null,
+          savingsAt: what === 'savings' ? now : prev?.savingsAt ?? null,
+        }));
         setStatus('idle');
         return true;
       } catch (error) {

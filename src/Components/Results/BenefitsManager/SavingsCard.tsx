@@ -1,9 +1,11 @@
 import { useState } from 'react';
+import { useIntl } from 'react-intl';
 import { SavingsAccount, accountsTotal, newAccountId } from './householdFinances';
-import { SaveStatus } from './useHouseholdFinances';
+import { LastUpdate, SaveStatus } from './useHouseholdFinances';
 
 type SavingsCardProps = {
   accounts: SavingsAccount[];
+  lastUpdate: LastUpdate;
   status: SaveStatus;
   onSave: (accounts: SavingsAccount[]) => Promise<boolean>;
 };
@@ -13,9 +15,14 @@ const formatDollars = (amount: number) => '$' + Math.round(amount).toLocaleStrin
 type Draft = { id: string; name: string; balance: string; isNew: boolean };
 
 // Names and balances only — never account numbers.
-const SavingsCard = ({ accounts, status, onSave }: SavingsCardProps) => {
+const SavingsCard = ({ accounts, lastUpdate, status, onSave }: SavingsCardProps) => {
+  const { formatDate } = useIntl();
   const [draft, setDraft] = useState<Draft | null>(null);
   const saving = status === 'saving';
+
+  const source = lastUpdate?.savingsAt
+    ? `Last updated ${formatDate(lastUpdate.savingsAt, { month: 'short', day: 'numeric' })} · by you`
+    : 'From your screening';
 
   const balance = draft === null ? NaN : Number(draft.balance.replace(/[$,\s]/g, ''));
   const draftValid = draft !== null && draft.name.trim() !== '' && Number.isFinite(balance) && balance >= 0;
@@ -111,6 +118,7 @@ const SavingsCard = ({ accounts, status, onSave }: SavingsCardProps) => {
           + Add account
         </button>
       )}
+      <p className="bm-panel-footnote">{source}</p>
     </section>
   );
 };

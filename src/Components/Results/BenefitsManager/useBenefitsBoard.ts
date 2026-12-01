@@ -1,6 +1,6 @@
 import { useState, useMemo, useCallback, useEffect } from 'react';
 import { Program } from '../../../Types/Results';
-import { BoardState, ColumnId, ALL_COLUMNS, encodeBoardState, decodeBoardState } from './benefitsCodeUtils';
+import { BoardState, ColumnId, encodeBoardState, decodeBoardState } from './benefitsCodeUtils';
 import { buildDemoBoardState } from './demoData';
 
 export type ColumnMap = Record<ColumnId, Program[]>;
@@ -29,7 +29,8 @@ function deriveColumns(programs: Program[], boardState: BoardState): ColumnMap {
     eligible: [],
     applied: [],
     receiving: [],
-    rejected: [],
+    reapply: [],
+    ineligible: [],
   };
 
   // Walk the current programs, not the saved state: after an income or savings edit
@@ -55,8 +56,6 @@ export function useBenefitsBoard(programs: Program[], uuid: string, taxCreditIds
 
   const columns = useMemo(() => deriveColumns(programs, boardState), [programs, boardState]);
 
-  const benefitsCode = useMemo(() => encodeBoardState(boardState), [boardState]);
-
   useEffect(() => {
     try {
       if (savedState === null) {
@@ -78,16 +77,7 @@ export function useBenefitsBoard(programs: Program[], uuid: string, taxCreditIds
 
   const columnOf = useCallback((programId: number): ColumnId | undefined => boardState[programId], [boardState]);
 
-  const restoreFromCode = useCallback(
-    (code: string): boolean => {
-      const validIds = programs.map((p) => p.program_id);
-      const restored = decodeBoardState(code, validIds);
-      if (restored === null) return false;
-      setSavedState(restored);
-      return true;
-    },
-    [programs],
-  );
+  const restoreBoard = useCallback((restored: BoardState) => setSavedState(restored), []);
 
   const resetDemo = useCallback(() => setSavedState(null), []);
 
@@ -99,10 +89,9 @@ export function useBenefitsBoard(programs: Program[], uuid: string, taxCreditIds
     columns,
     moveProgram,
     columnOf,
-    benefitsCode,
-    restoreFromCode,
+    boardState,
+    restoreBoard,
     resetDemo,
     freezeBoard,
-    allColumns: ALL_COLUMNS,
   };
 }

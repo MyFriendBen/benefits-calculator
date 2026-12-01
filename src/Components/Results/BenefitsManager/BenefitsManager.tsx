@@ -10,7 +10,7 @@ import CloseIcon from '@mui/icons-material/Close';
 import { Program } from '../../../Types/Results';
 import { programValue } from '../FormattedValue';
 import ResultsTranslate from '../Translate/Translate';
-import { ColumnId } from './benefitsCodeUtils';
+import { ColumnId, decodeBenefitsCode, encodeBenefitsCode } from './benefitsCodeUtils';
 import { useResultsContext, useResultsLink } from '../Results';
 import { useBenefitsBoard } from './useBenefitsBoard';
 import BenefitsBoard from './BenefitsBoard';
@@ -27,7 +27,14 @@ import {
   newBenefitAsProgram,
 } from './demoData';
 import { useHouseholdFinances } from './useHouseholdFinances';
-import { NEEDS, accountsTotal, diffPrograms, pickNextApplication, programCategoryIndex } from './householdFinances';
+import {
+  NEEDS,
+  NeedId,
+  accountsTotal,
+  diffPrograms,
+  pickNextApplication,
+  programCategoryIndex,
+} from './householdFinances';
 import AskBar from './AskBar';
 import IncomeCard from './IncomeCard';
 import NeedsCard from './NeedsCard';
@@ -93,13 +100,38 @@ const BenefitsManager = () => {
     [programCategories],
   );
 
-  const { columns, moveProgram, columnOf, benefitsCode, restoreFromCode, resetDemo, freezeBoard, allColumns } =
-    useBenefitsBoard(programs, uuid, taxCreditIds);
+  const { columns, moveProgram, columnOf, boardState, restoreBoard, resetDemo, freezeBoard } = useBenefitsBoard(
+    programs,
+    uuid,
+    taxCreditIds,
+  );
   const [completedUpkeep, setCompletedUpkeep] = useCompletedUpkeep(uuid);
   const finances = useHouseholdFinances(uuid);
-  const { resetFinances } = finances;
+  const { resetFinances, setRankedNeeds } = finances;
   const now = useNow();
   const categoryOf = useMemo(() => programCategoryIndex(programCategories), [programCategories]);
+
+  // The Benefits Code carries the ranked needs too, so a restore brings the ranking back.
+  const benefitsCode = useMemo(
+    () => encodeBenefitsCode(boardState, finances.rankedNeeds),
+    [boardState, finances.rankedNeeds],
+  );
+
+  const restoreFromCode = useCallback(
+    (code: string): boolean => {
+      const decoded = decodeBenefitsCode(
+        code,
+        programs.map((p) => p.program_id),
+      );
+      if (decoded === null) return false;
+      restoreBoard(decoded.board);
+      if (decoded.needs !== null) {
+        setRankedNeeds(decoded.needs.filter((need): need is NeedId => need in NEEDS));
+      }
+      return true;
+    },
+    [programs, restoreBoard, setRankedNeeds],
+  );
 
   const [modalMode, setModalMode] = useState<'save' | 'restore' | null>(null);
   const [selectedProgram, setSelectedProgram] = useState<Program | null>(null);
@@ -344,6 +376,7 @@ const BenefitsManager = () => {
         <NeedsCard rankedNeeds={finances.rankedNeeds} onChange={finances.setRankedNeeds} />
         <SavingsCard
           accounts={finances.accounts}
+          lastUpdate={finances.lastUpdate}
           status={finances.status}
           onSave={(accounts) => {
             freezeBoard();
@@ -430,12 +463,7 @@ const BenefitsManager = () => {
         )}
       </div>
 
-      <BenefitsBoard
-        columns={columns}
-        moveProgram={handleMoveProgram}
-        allColumns={allColumns}
-        onSelectProgram={setSelectedProgram}
-      />
+      <BenefitsBoard columns={columns} moveProgram={handleMoveProgram} onSelectProgram={setSelectedProgram} />
 
       <div className="benefits-manager-demo-footer">
         <button type="button" className="benefits-manager-reset-btn" onClick={handleResetDemo}>
