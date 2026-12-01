@@ -1,0 +1,99 @@
+/* A partner logo with its own size (logoSize in the partner page config). Limits it leaves out aren't
+   applied. StandardHeader sets the variables on .logo-container. */
+.logo-sized {
+  display: block;
+  max-height: var(--logo-max-height, none);
+  max-width: var(--logo-max-width, none);
+}
+
+@media (max-width: 767px) {
+  .logo-sized {
+    max-width: var(--logo-mobile-max-width, var(--logo-max-width, none));
+  }
+}
+
+.standard-header-links {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  margin-right: 1.5rem;
+}
+
+.standard-header-link {
+  color: #ffffff;
+  font-family: var(--font-body);
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-decoration: none;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.white-header .standard-header-link {
+  color: var(--primary-color);
+}
+
+.standard-header-link:hover {
+  text-decoration: underline;
+}
+
+.standard-header-link:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 2px;
+}
+
+.white-header .standard-header-link:focus-visible {
+  outline-color: var(--primary-color);
+}
+
+.MuiIconButton-root.standard-header-menu-button {
+  display: none;
+  color: #ffffff;
+  padding: 0.25rem;
+}
+
+.MuiIconButton-root.standard-header-menu-button:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 2px;
+}
+
+.white-header .MuiIconButton-root.standard-header-menu-button:focus-visible {
+  outline-color: var(--primary-color);
+}
+
+.standard-header-menu {
+  display: none;
+}
+
+/* Header links fold into a menu below the width where a full row of partner links stops fitting. */
+@media (max-width: 1280px) {
+  .standard-header-links {
+    display: none;
+  }
+
+  .MuiIconButton-root.standard-header-menu-button {
+    display: inline-flex;
+  }
+
+  .standard-header-menu {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 1rem;
+    padding: 1rem 2rem;
+    background-color: var(--primary-color);
+  }
+
+  .standard-header-menu-light {
+    background-color: #ffffff;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.12);
+  }
+
+  .standard-header-menu-light .standard-header-link {
+    color: var(--primary-color);
+  }
+
+  .standard-header-menu-light .standard-header-link:focus-visible {
+    outline-color: var(--primary-color);
+  }
+}

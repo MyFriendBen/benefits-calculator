@@ -7,6 +7,23 @@ type ReferrerOptions<T> = {
   [key: string]: T | undefined;
 };
 
+export type HeaderStyle = 'light' | 'dark';
+
+// Each limit is a CSS length; a limit left out isn't applied.
+export type LogoSize = {
+  maxHeight?: string;
+  maxWidth?: string;
+  mobileMaxWidth?: string;
+} | null;
+
+// One URL for every language, or one per language code (always including "en-us").
+export type LocalizedUrl = string | { [language: string]: string };
+
+export type HeaderLink = {
+  label: { id: string; defaultMessage: string };
+  url: LocalizedUrl;
+};
+
 export type StepDirectory = QuestionName[] | { default: QuestionName[]; [key: string]: QuestionName[] };
 
 export type ReferrerData = {
@@ -28,6 +45,10 @@ export type ReferrerData = {
   stateName: ReferrerOptions<string>;
   // Partner phone number for a branded footer, formatted for display; empty hides the phone link
   footerPhone: ReferrerOptions<string>;
+  // Standard partner page layout
+  headerStyle: ReferrerOptions<HeaderStyle>;
+  logoSize: ReferrerOptions<LogoSize>;
+  headerLinks: ReferrerOptions<HeaderLink[]>;
 };
 
 export type ReferrerDataValue<T extends keyof ReferrerData> = ReferrerData[T]['default'];

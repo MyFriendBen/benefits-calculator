@@ -211,7 +211,7 @@ export interface ScreenerEventMap {
   screener_link_click: StepContext & {
     link_name: string;
     url?: string;
-    link_location?: 'footer' | 'disclaimer_inline' | 'zip_code_inline' | 'results_needs';
+    link_location?: 'header' | 'footer' | 'disclaimer_inline' | 'zip_code_inline' | 'results_needs';
   };
   screener_logo_click: { location: 'header' | 'footer'; logo_name?: string };
   screener_social_click: { network: string };
