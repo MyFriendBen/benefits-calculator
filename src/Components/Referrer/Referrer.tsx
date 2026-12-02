@@ -26,11 +26,20 @@ import LancFooter from '../LancComponents/LancFooter/LancFooter';
 import NCHispanicFederationFooter from '../NCHispanicFederation/NCHispanicFederationFooter/NCHispanicFederationFooter';
 import CclaHeader from '../CclaComponents/CclaHeader/CclaHeader';
 import CclaFooter from '../CclaComponents/CclaFooter/CclaFooter';
+import StandardHeader from '../StandardHeader/StandardHeader';
+import { usesStandardLayout } from './standardLayoutRollout';
+
+// Whether this page uses the standard partner page layout yet; see standardLayoutRollout.ts.
+const useStandardLayout = () => {
+  const { getReferrer, formData, config } = useContext(Context);
+  return usesStandardLayout(getReferrer('uiOptions', []), formData.immutableReferrer, config?._feature_flags);
+};
 
 export const BrandedHeader = () => {
   const { getReferrer } = useContext(Context);
   const uiOptions = getReferrer('uiOptions', [] as UiOption[]);
   const isEnergyCalculator = useIsEnergyCalculator();
+  const standardLayout = useStandardLayout();
 
   if (isEnergyCalculator) {
     return (
@@ -39,6 +48,10 @@ export const BrandedHeader = () => {
         <Header />
       </>
     );
+  }
+
+  if (standardLayout) {
+    return <StandardHeader />;
   }
 
   if (uiOptions.includes('211co')) {
@@ -64,9 +77,15 @@ export const BrandedFooter = () => {
   const { getReferrer } = useContext(Context);
   const uiOptions = getReferrer('uiOptions', [] as UiOption[]);
   const isEnergyCalculator = useIsEnergyCalculator();
+  const standardLayout = useStandardLayout();
 
   if (isEnergyCalculator) {
     return <EnergyCalculatorFooter />;
+  }
+
+  // The existing MyFriendBen footer is the standard layout's footer.
+  if (standardLayout) {
+    return <Footer />;
   }
 
   const footerMap: { flag: UiOption; component: () => JSX.Element }[] = [
