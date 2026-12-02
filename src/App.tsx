@@ -6,6 +6,7 @@ import InitializationRouter from './Components/RouterUtil/InitializationRouter';
 import AppLayout from './Components/AppLayout/AppLayout';
 import AppRoutes from './routes';
 import useCampaign from './Components/CampaignAnalytics/useCampaign';
+import { rolloutThemeName } from './Components/Referrer/standardLayoutRollout';
 import { useAppInitialization } from './hooks';
 import './App.css';
 
@@ -13,9 +14,14 @@ import './App.css';
 LicenseInfo.setLicenseKey(process.env.REACT_APP_MUI_LICENSE_KEY + '=');
 
 const App = () => {
-  const { styleOverride, pageIsLoading, getReferrer } = useContext(Context);
+  const { styleOverride, pageIsLoading, getReferrer, formData, config } = useContext(Context);
   const theme = useMemo(() => createTheme(styleOverride), [styleOverride]);
-  const themeName = getReferrer('theme', 'default');
+  const themeName = rolloutThemeName(
+    getReferrer('theme', 'default'),
+    getReferrer('uiOptions', []),
+    formData.immutableReferrer,
+    config?._feature_flags,
+  );
 
   // Initialize all app-level side effects
   useAppInitialization(themeName);

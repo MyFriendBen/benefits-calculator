@@ -43,3 +43,16 @@ export function usesStandardLayout(
   const flag = standardLayoutRolloutFlag(uiOptions, referrer);
   return flag === undefined || (featureFlags?.[flag] ?? false);
 }
+
+// A rollout partner keeps its own color theme until its group's flag is on, then takes MyFriendBen's
+// colors with the rest of the standard layout. Pages outside the rollout groups, including the energy
+// calculator, keep the theme their config names.
+export function rolloutThemeName(
+  themeName: string,
+  uiOptions: UiOption[],
+  referrer: string | undefined,
+  featureFlags: Record<string, boolean> | undefined,
+): string {
+  const flag = standardLayoutRolloutFlag(uiOptions, referrer);
+  return flag !== undefined && (featureFlags?.[flag] ?? false) ? 'default' : themeName;
+}
