@@ -27,13 +27,10 @@ import NCHispanicFederationFooter from '../NCHispanicFederation/NCHispanicFedera
 import CclaHeader from '../CclaComponents/CclaHeader/CclaHeader';
 import CclaFooter from '../CclaComponents/CclaFooter/CclaFooter';
 import StandardHeader from '../StandardHeader/StandardHeader';
-import { usesStandardLayout } from './standardLayoutRollout';
+import { useStandardLayoutRollout } from './useStandardLayoutRollout';
 
 // Whether this page uses the standard partner page layout yet; see standardLayoutRollout.ts.
-const useStandardLayout = () => {
-  const { getReferrer, formData, config } = useContext(Context);
-  return usesStandardLayout(getReferrer('uiOptions', []), formData.immutableReferrer, config?._feature_flags);
-};
+const useStandardLayout = () => useStandardLayoutRollout().standardLayout;
 
 export const BrandedHeader = () => {
   const { getReferrer } = useContext(Context);

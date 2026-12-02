@@ -1,3 +1,4 @@
+import { UiOption } from './uiOptions';
 import { rolloutThemeName, standardLayoutRolloutFlag, usesStandardLayout } from './standardLayoutRollout';
 
 describe('standardLayoutRolloutFlag', () => {
@@ -51,36 +52,74 @@ describe('usesStandardLayout', () => {
 
 describe('rolloutThemeName', () => {
   it("keeps a rollout partner's theme while its flag is off or not loaded", () => {
-    expect(rolloutThemeName('twoOneOne', ['211co'], '211co', undefined)).toBe('twoOneOne');
-    expect(rolloutThemeName('twoOneOne', ['211co'], '211co', { standard_layout_211co: false })).toBe('twoOneOne');
-    expect(rolloutThemeName('twoOneOne', ['211co'], '211co', { standard_layout_211nc: true })).toBe('twoOneOne');
+    expect(rolloutThemeName('twoOneOne', false, ['211co'], '211co', undefined)).toBe('twoOneOne');
+    expect(rolloutThemeName('twoOneOne', false, ['211co'], '211co', { standard_layout_211co: false })).toBe(
+      'twoOneOne',
+    );
+    expect(rolloutThemeName('twoOneOne', false, ['211co'], '211co', { standard_layout_211nc: true })).toBe('twoOneOne');
   });
 
   it.each([
-    ['twoOneOne', ['no_results_more_help', '211co'], '211co', 'standard_layout_211co'],
-    ['twoOneOneNC', ['no_results_more_help', 'nc_show_211_link', '211nc'], '211nc', 'standard_layout_211nc'],
-    ['nc_ccla', ['no_results_more_help', 'ccla'], 'ccla', 'standard_layout_ccla_lanc'],
-    ['nc_lanc', ['no_results_more_help', 'lanc'], 'lanc', 'standard_layout_ccla_lanc'],
-    ['uwgkc', ['no_results_more_help', 'white_header', '211ks'], 'uwgkc', 'standard_layout_211_kc'],
-    ['cu_denver', ['no_results_more_help'], 'cudenver', 'standard_layout_cudenver'],
-    [
-      'twoOneOneChicago',
-      ['no_results_more_help', 'white_header'],
-      '211_metro_chicago',
-      'standard_layout_211_metro_chicago',
-    ],
-  ] as const)("switches %s to MyFriendBen colors when %s's flag is on", (theme, uiOptions, referrer, flag) => {
-    expect(rolloutThemeName(theme, [...uiOptions], referrer, { [flag]: true })).toBe('default');
+    {
+      theme: 'twoOneOne',
+      uiOptions: ['no_results_more_help', '211co'],
+      referrer: '211co',
+      flag: 'standard_layout_211co',
+    },
+    {
+      theme: 'twoOneOneNC',
+      uiOptions: ['no_results_more_help', 'nc_show_211_link', '211nc'],
+      referrer: '211nc',
+      flag: 'standard_layout_211nc',
+    },
+    {
+      theme: 'nc_ccla',
+      uiOptions: ['no_results_more_help', 'ccla'],
+      referrer: 'ccla',
+      flag: 'standard_layout_ccla_lanc',
+    },
+    {
+      theme: 'nc_lanc',
+      uiOptions: ['no_results_more_help', 'lanc'],
+      referrer: 'lanc',
+      flag: 'standard_layout_ccla_lanc',
+    },
+    {
+      theme: 'uwgkc',
+      uiOptions: ['no_results_more_help', 'white_header', '211ks'],
+      referrer: 'uwgkc',
+      flag: 'standard_layout_211_kc',
+    },
+    { theme: 'cu_denver', uiOptions: ['no_results_more_help'], referrer: 'cudenver', flag: 'standard_layout_cudenver' },
+    {
+      theme: 'twoOneOneChicago',
+      uiOptions: ['no_results_more_help', 'white_header'],
+      referrer: '211_metro_chicago',
+      flag: 'standard_layout_211_metro_chicago',
+    },
+  ] as const)('switches $theme to MyFriendBen colors when $flag is on', ({ theme, uiOptions, referrer, flag }) => {
+    expect(rolloutThemeName(theme, false, [...uiOptions], referrer, { [flag]: true })).toBe('default');
   });
 
-  it('leaves the energy calculator and other pages outside the rollout groups alone', () => {
-    const allOn = { standard_layout_211co: true, standard_layout_cudenver: true };
-    expect(rolloutThemeName('co_energy', ['white_header', 'small_header_language_dropdown'], 'cesn', allOn)).toBe(
-      'co_energy',
-    );
-    expect(rolloutThemeName('co_energy', ['white_header', 'small_header_language_dropdown'], undefined, allOn)).toBe(
-      'co_energy',
-    );
-    expect(rolloutThemeName('default', ['no_results_more_help'], 'broomfield', allOn)).toBe('default');
+  const everyFlagOn = {
+    standard_layout_ccla_lanc: true,
+    standard_layout_211_kc: true,
+    standard_layout_211co: true,
+    standard_layout_211nc: true,
+    standard_layout_hfed: true,
+    standard_layout_211_metro_chicago: true,
+    standard_layout_cudenver: true,
+  };
+
+  it.each([undefined, 'cesn', 'cudenver', '211_metro_chicago'])(
+    'keeps the energy calculator on its own theme with every flag on (referrer %s)',
+    (referrer) => {
+      const uiOptions: UiOption[] = ['white_header', 'small_header_language_dropdown'];
+      expect(rolloutThemeName('co_energy', true, uiOptions, referrer, everyFlagOn)).toBe('co_energy');
+    },
+  );
+
+  it('leaves pages outside the rollout groups alone', () => {
+    expect(rolloutThemeName('default', false, ['no_results_more_help'], 'broomfield', everyFlagOn)).toBe('default');
   });
 });
