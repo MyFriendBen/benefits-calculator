@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import { IntlProvider } from 'react-intl';
 import { Context } from '../Wrapper/Wrapper';
 import StandardHeader, { localizedUrl } from './StandardHeader';
@@ -95,6 +95,61 @@ describe('StandardHeader', () => {
     fireEvent.click(screen.getByRole('button', { name: 'close menu' }));
 
     expect(screen.getAllByText('ABOUT US')).toHaveLength(1);
+  });
+});
+
+describe('StandardHeader menu closing', () => {
+  let changeListeners: ((event: { matches: boolean }) => void)[];
+
+  beforeEach(() => {
+    changeListeners = [];
+    window.matchMedia = jest.fn().mockImplementation(() => ({
+      matches: false,
+      addEventListener: (_type: string, listener: (event: { matches: boolean }) => void) =>
+        changeListeners.push(listener),
+      removeEventListener: (_type: string, listener: (event: { matches: boolean }) => void) => {
+        changeListeners = changeListeners.filter((l) => l !== listener);
+      },
+    }));
+  });
+
+  it('closes on Escape and returns focus to the menu button', () => {
+    renderHeader({ headerLinks: LINKS });
+    fireEvent.click(screen.getByRole('button', { name: 'open menu' }));
+
+    fireEvent.keyDown(document, { key: 'Escape' });
+
+    const button = screen.getByRole('button', { name: 'open menu' });
+    expect(button).toHaveAttribute('aria-expanded', 'false');
+    expect(button).toHaveFocus();
+    expect(screen.getAllByText('ABOUT US')).toHaveLength(1);
+  });
+
+  it('ignores other keys', () => {
+    renderHeader({ headerLinks: LINKS });
+    fireEvent.click(screen.getByRole('button', { name: 'open menu' }));
+
+    fireEvent.keyDown(document, { key: 'Enter' });
+
+    expect(screen.getByRole('button', { name: 'close menu' })).toHaveAttribute('aria-expanded', 'true');
+  });
+
+  it('closes when the window widens past the fold, so it is not open when it narrows again', () => {
+    renderHeader({ headerLinks: LINKS });
+    fireEvent.click(screen.getByRole('button', { name: 'open menu' }));
+    expect(window.matchMedia).toHaveBeenCalledWith('(min-width: 1281px)');
+
+    act(() => changeListeners.forEach((listener) => listener({ matches: true })));
+
+    expect(screen.getByRole('button', { name: 'open menu' })).toHaveAttribute('aria-expanded', 'false');
+  });
+
+  it('stops listening once closed', () => {
+    renderHeader({ headerLinks: LINKS });
+    fireEvent.click(screen.getByRole('button', { name: 'open menu' }));
+    fireEvent.click(screen.getByRole('button', { name: 'close menu' }));
+
+    expect(changeListeners).toHaveLength(0);
   });
 });
 

@@ -65,7 +65,8 @@
   display: none;
 }
 
-/* Header links fold into a menu below the width where a full row of partner links stops fitting. */
+/* Header links fold into a menu below the width where a full row of partner links stops fitting.
+   Keep in step with HEADER_LINKS_MENU_MAX_WIDTH in StandardHeader.tsx. */
 @media (max-width: 1280px) {
   .standard-header-links {
     display: none;

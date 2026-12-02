@@ -1,4 +1,4 @@
-import { CSSProperties, useContext, useState } from 'react';
+import { CSSProperties, useContext, useEffect, useRef, useState } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
 import AppBar from '@mui/material/AppBar';
 import IconButton from '@mui/material/IconButton';
@@ -22,6 +22,9 @@ export function localizedUrl(url: LocalizedUrl, locale: string): string {
   return url[locale] || url['en-us'];
 }
 
+// Header links fold into the menu at this width and below; keep in step with StandardHeader.css.
+export const HEADER_LINKS_MENU_MAX_WIDTH = 1280;
+
 // The size limits travel as CSS variables, so the phone-width cap can apply in a media query.
 function logoSizeStyle(logoSize: LogoSize): CSSProperties {
   if (logoSize === null) return {};
@@ -41,6 +44,30 @@ const StandardHeader = () => {
   const intl = useIntl();
   const track = useTrackEvent();
   const [menuOpen, setMenuOpen] = useState(false);
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
+
+  // An open menu closes on Escape (returning focus to its button), and when the window widens past
+  // the fold, so it doesn't reappear already open if the window narrows again.
+  useEffect(() => {
+    if (!menuOpen) return;
+
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return;
+      setMenuOpen(false);
+      menuButtonRef.current?.focus();
+    };
+    const wide = window.matchMedia?.(`(min-width: ${HEADER_LINKS_MENU_MAX_WIDTH + 1}px)`);
+    const onWidthChange = (event: MediaQueryListEvent) => {
+      if (event.matches) setMenuOpen(false);
+    };
+
+    document.addEventListener('keydown', onKeyDown);
+    wide?.addEventListener('change', onWidthChange);
+    return () => {
+      document.removeEventListener('keydown', onKeyDown);
+      wide?.removeEventListener('change', onWidthChange);
+    };
+  }, [menuOpen]);
 
   const headerStyle = getReferrer('headerStyle', 'dark');
   const logoSize = getReferrer('logoSize', null);
@@ -113,6 +140,7 @@ const StandardHeader = () => {
             />
             {headerLinks.length > 0 && (
               <IconButton
+                ref={menuButtonRef}
                 className="standard-header-menu-button"
                 aria-label={menuLabel}
                 aria-expanded={menuOpen}
