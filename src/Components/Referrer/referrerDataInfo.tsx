@@ -87,8 +87,12 @@ const logoMap: { [key: string]: string | undefined } = {
   NJ211_MFBLogo: NJ211_MFBLogo,
 };
 
-// Whether the screener has an image registered under this name.
-export const hasLogo = (sourceLabel: string): boolean => Object.prototype.hasOwnProperty.call(logoMap, sourceLabel);
+// Names renderLogoSource resolves to a registered image per language, rather than looking them up directly.
+const LANGUAGE_AWARE_LOGOS = new Set(['CESN_Logo']);
+
+// Whether the screener can render an image under this name.
+export const hasLogo = (sourceLabel: string): boolean =>
+  Object.prototype.hasOwnProperty.call(logoMap, sourceLabel) || LANGUAGE_AWARE_LOGOS.has(sourceLabel);
 
 // Plain render helper — NOT a hook/component, so it must not call hooks itself
 // (see MFB-1305: useIntl here violated rules-of-hooks). Callers obtain the
