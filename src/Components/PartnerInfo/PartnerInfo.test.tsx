@@ -138,16 +138,16 @@ describe('PartnerInfo', () => {
     expect(container.querySelector('svg.partner-info-icon-svg')).toHaveAttribute('aria-hidden', 'true');
   });
 
-  it('hides an item that shows footerPhone when the referrer has none', () => {
-    renderPartnerInfo({ partnerInfo: TWO_ONE_ONE_CO, footerPhone: '' });
+  it('dials the number a <tel> wraps through bold text', () => {
+    const item = { type: 'phone', label: message('call', 'Call'), text: message('bold', '<tel><b>2-1-1</b></tel>') };
+    renderPartnerInfo({ partnerInfo: { helpPanel: { heading: message('h', 'Help'), items: [item] }, blocks: [] } });
 
-    expect(screen.queryByText('Dial')).not.toBeInTheDocument();
-    expect(within(screen.getByRole('list')).getAllByRole('listitem')).toHaveLength(2);
+    expect(screen.getByRole('link', { name: '2-1-1' })).toHaveAttribute('href', 'tel:211');
   });
 
-  it('hides the panel when every item shows a missing footerPhone', () => {
-    const partnerInfo = { helpPanel: { ...HFED.helpPanel, items: [HFED.helpPanel.items[0]] }, blocks: [] };
-    const { container } = renderPartnerInfo({ partnerInfo, footerPhone: '' });
+  it('renders nothing when the only block is an image this screener lacks', () => {
+    const partnerInfo = { helpPanel: null, blocks: [BLOCKS.blocks[3]] };
+    const { container } = renderPartnerInfo({ partnerInfo });
 
     expect(container).toBeEmptyDOMElement();
   });

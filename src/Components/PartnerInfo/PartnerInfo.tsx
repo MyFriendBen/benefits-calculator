@@ -1,4 +1,4 @@
-import { ReactNode, useContext } from 'react';
+import { isValidElement, ReactNode, useContext } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
 import DescriptionIcon from '@mui/icons-material/Description';
 import { Context } from '../Wrapper/Wrapper';
@@ -12,7 +12,6 @@ import chatIcon from '../../Assets/icons/helpPanel/chatIcon.png';
 import './PartnerInfo.css';
 
 const EMPTY_PARTNER_INFO = { helpPanel: null, blocks: [] };
-const USES_PHONE = /\{\s*phone\s*[,}]/;
 
 // Each icon sits beside a visible heading that says the same thing, so screen readers skip it.
 const ICONS: Record<HelpPanelItem['type'], ReactNode> = {
@@ -29,9 +28,13 @@ const ICONS: Record<HelpPanelItem['type'], ReactNode> = {
   ),
 };
 
-// The text a <tel> or <sms> tag wraps, with {phone} already filled in, so the link dials what it shows.
-function chunkText(chunks: ReactNode[]): string {
-  return chunks.map((chunk) => (typeof chunk === 'string' || typeof chunk === 'number' ? String(chunk) : '')).join('');
+// The text a <tel> or <sms> tag wraps, with {phone} already filled in and through any <b> or <i>
+// inside it, so the link dials what it shows.
+function chunkText(chunks: ReactNode): string {
+  if (typeof chunks === 'string' || typeof chunks === 'number') return String(chunks);
+  if (Array.isArray(chunks)) return chunks.map(chunkText).join('');
+  if (isValidElement<{ children?: ReactNode }>(chunks)) return chunkText(chunks.props.children);
+  return '';
 }
 
 type PartnerTextProps = { message: PartnerMessage; phone: string; url?: string };
@@ -129,9 +132,6 @@ const Block = ({ block, phone, locale }: BlockProps) => {
   const intl = useIntl();
 
   if (block.type === 'image') {
-    // An image this screener doesn't have yet (its config can ship first) is left out, rather than
-    // falling back to the MyFriendBen logo the way header logos do.
-    if (!hasLogo(block.source)) return null;
     const alt = intl.formatMessage({ id: block.alt.id, defaultMessage: block.alt.defaultMessage }, { phone });
     return <div className="partner-info-image">{renderLogoSource(block.source, alt, 'partner-info-img', locale)}</div>;
   }
@@ -143,9 +143,6 @@ const Block = ({ block, phone, locale }: BlockProps) => {
   );
 };
 
-const usesPhone = (item: HelpPanelItem): boolean =>
-  USES_PHONE.test(item.text.defaultMessage) || (item.note !== undefined && USES_PHONE.test(item.note.defaultMessage));
-
 // The partner information section of the standard layout: an optional help panel, then the
 // partner's text, links and images, all from the referrer's partnerInfo setting.
 const PartnerInfo = () => {
@@ -153,10 +150,12 @@ const PartnerInfo = () => {
   const { helpPanel, blocks } = getReferrer('partnerInfo', EMPTY_PARTNER_INFO);
   const phone = getReferrer('footerPhone', '');
 
-  // An item that shows footerPhone is hidden when the referrer has none, as the old footers hid it.
-  const items = (helpPanel?.items ?? []).filter((item) => phone !== '' || !usesPhone(item));
+  const items = helpPanel?.items ?? [];
+  // An image this screener doesn't have yet (its config can ship first) is left out, rather than falling
+  // back to the MyFriendBen logo the way header logos do.
+  const shownBlocks = blocks.filter((block) => block.type !== 'image' || hasLogo(block.source));
 
-  if (items.length === 0 && blocks.length === 0) return null;
+  if (items.length === 0 && shownBlocks.length === 0) return null;
 
   return (
     <section className="partner-info">
@@ -174,9 +173,9 @@ const PartnerInfo = () => {
           </div>
         </div>
       )}
-      {blocks.length > 0 && (
+      {shownBlocks.length > 0 && (
         <div className="partner-info-content partner-info-blocks">
-          {groupLinks(blocks).map((group, index) =>
+          {groupLinks(shownBlocks).map((group, index) =>
             Array.isArray(group) ? (
               <LinkRow key={`links-${index}`} links={group} phone={phone} locale={locale} />
             ) : (
