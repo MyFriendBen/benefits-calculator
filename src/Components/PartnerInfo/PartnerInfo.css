@@ -59,14 +59,16 @@
   margin: 0 0 1rem;
 }
 
+/* Underlined, so links stand out by more than color: MyFriendBen navy is close to the grey text. */
 .partner-info-link {
   color: var(--primary-color);
-  text-decoration: none;
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
 }
 
 .partner-info-link:hover,
 .partner-info-link:focus-visible {
-  text-decoration: underline;
+  text-decoration-thickness: 2px;
 }
 
 .partner-info-blocks {
@@ -77,6 +79,23 @@
 
 .partner-info .partner-info-block {
   margin: 0 0 1rem;
+}
+
+/* Consecutive links sit side by side, divided by a thin line, and wrap on narrow screens. */
+.partner-info-link-row {
+  list-style: none;
+  margin: 0 0 1rem;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  row-gap: 0.5rem;
+}
+
+.partner-info-link-row li + li {
+  border-left: 1px solid #505050;
+  margin-left: 0.75rem;
+  padding-left: 0.75rem;
 }
 
 .partner-info-image {

@@ -152,8 +152,40 @@ describe('PartnerInfo', () => {
     expect(container).toBeEmptyDOMElement();
   });
 
+  it('puts links that follow each other side by side in one row', () => {
+    const link = (id: string, url: string) => ({ type: 'link', text: message(id, id), url });
+    const partnerInfo = {
+      helpPanel: null,
+      blocks: [
+        { type: 'text', text: message('about', 'About us') },
+        link('Terms', 'https://partner.example.org/terms'),
+        link('Privacy', 'https://partner.example.org/privacy'),
+        { type: 'text', text: message('more', 'More') },
+        link('Contact', 'https://partner.example.org/contact'),
+      ],
+    };
+    const { container } = renderPartnerInfo({ partnerInfo });
+
+    const rows = container.querySelectorAll('ul.partner-info-link-row');
+    expect(rows).toHaveLength(2);
+    expect(
+      within(rows[0] as HTMLElement)
+        .getAllByRole('link')
+        .map((a) => a.textContent),
+    ).toEqual(['Terms', 'Privacy']);
+    expect(
+      within(rows[1] as HTMLElement)
+        .getAllByRole('link')
+        .map((a) => a.textContent),
+    ).toEqual(['Contact']);
+    expect(screen.getByRole('link', { name: 'Privacy' })).toHaveAttribute(
+      'href',
+      'https://partner.example.org/privacy',
+    );
+  });
+
   it('renders text, links and registered images', () => {
-    renderPartnerInfo({ partnerInfo: BLOCKS, footerPhone: '704-376-1600' });
+    const { container } = renderPartnerInfo({ partnerInfo: BLOCKS, footerPhone: '704-376-1600' });
 
     expect(screen.getByRole('link', { name: '704-376-1600' })).toHaveAttribute('href', 'tel:7043761600');
     expect(screen.getByText('free').tagName).toBe('STRONG');
@@ -164,6 +196,6 @@ describe('PartnerInfo', () => {
     const image = screen.getByRole('img', { name: 'Partner banner, call 704-376-1600' });
     expect(image).toHaveAttribute('data-source', 'Partner_Banner');
     expect(screen.getAllByRole('img')).toHaveLength(1);
-    expect(screen.queryByRole('list')).not.toBeInTheDocument();
+    expect(container.querySelector('.partner-info-help-panel')).not.toBeInTheDocument();
   });
 });

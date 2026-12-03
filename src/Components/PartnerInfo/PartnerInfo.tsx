@@ -89,7 +89,41 @@ const HelpItem = ({ item, phone, locale }: HelpItemProps) => (
   </li>
 );
 
-type BlockProps = { block: PartnerInfoBlock; phone: string; locale: string };
+type LinkBlock = Extract<PartnerInfoBlock, { type: 'link' }>;
+type OtherBlock = Exclude<PartnerInfoBlock, LinkBlock>;
+
+// Links next to each other in the config share one row, side by side, as partner policy links do today.
+function groupLinks(blocks: PartnerInfoBlock[]): (OtherBlock | LinkBlock[])[] {
+  const groups: (OtherBlock | LinkBlock[])[] = [];
+  for (const block of blocks) {
+    const last = groups[groups.length - 1];
+    if (block.type !== 'link') groups.push(block);
+    else if (Array.isArray(last)) last.push(block);
+    else groups.push([block]);
+  }
+  return groups;
+}
+
+type LinkRowProps = { links: LinkBlock[]; phone: string; locale: string };
+
+const LinkRow = ({ links, phone, locale }: LinkRowProps) => (
+  <ul className="partner-info-link-row">
+    {links.map((link, index) => (
+      <li key={`${link.text.id}-${index}`}>
+        <a
+          href={localizedUrl(link.url, locale)}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="partner-info-link"
+        >
+          <PartnerText message={link.text} phone={phone} />
+        </a>
+      </li>
+    ))}
+  </ul>
+);
+
+type BlockProps = { block: OtherBlock; phone: string; locale: string };
 
 const Block = ({ block, phone, locale }: BlockProps) => {
   const intl = useIntl();
@@ -100,21 +134,6 @@ const Block = ({ block, phone, locale }: BlockProps) => {
     if (!hasLogo(block.source)) return null;
     const alt = intl.formatMessage({ id: block.alt.id, defaultMessage: block.alt.defaultMessage }, { phone });
     return <div className="partner-info-image">{renderLogoSource(block.source, alt, 'partner-info-img', locale)}</div>;
-  }
-
-  if (block.type === 'link') {
-    return (
-      <p className="partner-info-block">
-        <a
-          href={localizedUrl(block.url, locale)}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="partner-info-link"
-        >
-          <PartnerText message={block.text} phone={phone} />
-        </a>
-      </p>
-    );
   }
 
   return (
@@ -157,9 +176,13 @@ const PartnerInfo = () => {
       )}
       {blocks.length > 0 && (
         <div className="partner-info-content partner-info-blocks">
-          {blocks.map((block, index) => (
-            <Block key={`${block.type}-${index}`} block={block} phone={phone} locale={locale} />
-          ))}
+          {groupLinks(blocks).map((group, index) =>
+            Array.isArray(group) ? (
+              <LinkRow key={`links-${index}`} links={group} phone={phone} locale={locale} />
+            ) : (
+              <Block key={`${group.type}-${index}`} block={group} phone={phone} locale={locale} />
+            ),
+          )}
         </div>
       )}
     </section>
