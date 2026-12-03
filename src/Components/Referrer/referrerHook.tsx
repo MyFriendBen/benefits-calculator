@@ -19,9 +19,29 @@ export type LogoSize = {
 // One URL for every language, or one per language code (always including "en-us").
 export type LocalizedUrl = string | { [language: string]: string };
 
+export type PartnerMessage = { id: string; defaultMessage: string };
+
 export type HeaderLink = {
-  label: { id: string; defaultMessage: string };
+  label: PartnerMessage;
   url: LocalizedUrl;
+};
+
+// The partner information section between the screener and the footer. Its text may say {phone}
+// for the referrer's footerPhone and use <b> for bold. A phone item whose value is "{phone}" dials
+// footerPhone. Phone and text items show the label above the number; chat and form items make the
+// label the link.
+export type HelpPanelItem =
+  | { type: 'phone' | 'text'; label: PartnerMessage; value: string; note?: PartnerMessage }
+  | { type: 'chat' | 'form'; label: PartnerMessage; value: LocalizedUrl; note?: PartnerMessage };
+
+export type PartnerInfoBlock =
+  | { type: 'text'; text: PartnerMessage }
+  | { type: 'link'; text: PartnerMessage; url: LocalizedUrl }
+  | { type: 'image'; source: string; alt: PartnerMessage };
+
+export type PartnerInfo = {
+  helpPanel: { heading: PartnerMessage; items: HelpPanelItem[] } | null;
+  blocks: PartnerInfoBlock[];
 };
 
 export type StepDirectory = QuestionName[] | { default: QuestionName[]; [key: string]: QuestionName[] };
@@ -49,6 +69,7 @@ export type ReferrerData = {
   headerStyle: ReferrerOptions<HeaderStyle>;
   logoSize: ReferrerOptions<LogoSize>;
   headerLinks: ReferrerOptions<HeaderLink[]>;
+  partnerInfo: ReferrerOptions<PartnerInfo>;
 };
 
 export type ReferrerDataValue<T extends keyof ReferrerData> = ReferrerData[T]['default'];

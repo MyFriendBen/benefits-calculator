@@ -27,6 +27,7 @@ import NCHispanicFederationFooter from '../NCHispanicFederation/NCHispanicFedera
 import CclaHeader from '../CclaComponents/CclaHeader/CclaHeader';
 import CclaFooter from '../CclaComponents/CclaFooter/CclaFooter';
 import StandardHeader from '../StandardHeader/StandardHeader';
+import PartnerInfo from '../PartnerInfo/PartnerInfo';
 import { useStandardLayoutRollout } from './useStandardLayoutRollout';
 
 // Whether this page uses the standard partner page layout yet; see standardLayoutRollout.ts.
@@ -80,9 +81,14 @@ export const BrandedFooter = () => {
     return <EnergyCalculatorFooter />;
   }
 
-  // The existing MyFriendBen footer is the standard layout's footer.
+  // The existing MyFriendBen footer is the standard layout's footer, below the partner's information.
   if (standardLayout) {
-    return <Footer />;
+    return (
+      <>
+        <PartnerInfo />
+        <Footer />
+      </>
+    );
   }
 
   const footerMap: { flag: UiOption; component: () => JSX.Element }[] = [

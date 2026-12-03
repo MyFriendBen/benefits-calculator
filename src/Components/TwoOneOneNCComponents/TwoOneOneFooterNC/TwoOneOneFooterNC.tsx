@@ -1,6 +1,6 @@
 import { Paper, Stack, Typography, Link } from '@mui/material';
 import Box from '@mui/material/Box';
-import dialIcon from '../../../Assets/States/CO/WhiteLabels/TwoOneOneAssets/dialIcon.png';
+import dialIcon from '../../../Assets/icons/helpPanel/dialIcon.png';
 import { FormattedMessage, useIntl } from 'react-intl';
 import './TwoOneOneFooterNC.css';
 import { useLocalizedLink } from '../../Config/configHook';

@@ -1,0 +1,86 @@
+.partner-info {
+  color: #505050;
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+.partner-info-content {
+  max-width: var(--main-max-width);
+  margin: auto;
+  padding: 0 1rem;
+}
+
+.partner-info-help-panel {
+  background-color: #efefef;
+  padding: 2.5rem 0;
+}
+
+.partner-info-heading {
+  font-size: 1.125rem;
+  font-weight: 600;
+  margin: 0 0 1.5rem;
+}
+
+.partner-info-items {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2rem 3rem;
+}
+
+.partner-info-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+  flex: 1 1 16rem;
+}
+
+.partner-info-icon {
+  width: 3.5rem;
+  height: 3.5rem;
+  flex-shrink: 0;
+}
+
+/* Matches the color of the PNG icons beside it. */
+.partner-info-icon-svg {
+  color: #005191;
+}
+
+.partner-info-item-label {
+  font-weight: 600;
+  margin: 0 0 0.25rem;
+}
+
+.partner-info-link {
+  color: var(--primary-color);
+  font-weight: 600;
+  text-decoration: underline;
+}
+
+.partner-info-number {
+  font-size: 1.125rem;
+}
+
+.partner-info-note {
+  margin: 0.5rem 0 0;
+}
+
+.partner-info-blocks {
+  padding-top: 2rem;
+  padding-bottom: 1rem;
+}
+
+.partner-info-block {
+  margin: 0 0 1rem;
+}
+
+.partner-info-image {
+  margin: 0 0 1rem;
+}
+
+.partner-info-img {
+  max-width: 100%;
+  height: auto;
+}
