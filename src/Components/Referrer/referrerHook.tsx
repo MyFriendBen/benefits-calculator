@@ -27,12 +27,15 @@ export type HeaderLink = {
 };
 
 // The partner information section between the screener and the footer. Its text may say {phone}
-// for the referrer's footerPhone and use <b> for bold. A phone item whose value is "{phone}" dials
-// footerPhone. Phone and text items show the label above the number; chat and form items make the
-// label the link.
-export type HelpPanelItem =
-  | { type: 'phone' | 'text'; label: PartnerMessage; value: string; note?: PartnerMessage }
-  | { type: 'chat' | 'form'; label: PartnerMessage; value: LocalizedUrl; note?: PartnerMessage };
+// for the referrer's footerPhone and use <b> and <i>. A help panel item's label is its heading, and
+// its text wraps call numbers in <tel>, text numbers in <sms> and the link to its url in <link>.
+export type HelpPanelItem = {
+  type: 'phone' | 'text' | 'chat' | 'form';
+  label: PartnerMessage;
+  text: PartnerMessage;
+  url?: LocalizedUrl;
+  note?: PartnerMessage;
+};
 
 export type PartnerInfoBlock =
   | { type: 'text'; text: PartnerMessage }

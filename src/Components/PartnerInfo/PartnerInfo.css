@@ -1,6 +1,8 @@
+/* Sizes and spacing follow the help panels partners have today (TwoOneOneFooterCO.css). */
 .partner-info,
 .partner-info p {
   color: #505050;
+  font-family: var(--font-body);
   font-size: 1rem;
   line-height: 1.5;
 }
@@ -13,62 +15,67 @@
 
 .partner-info-help-panel {
   background-color: #efefef;
-  padding: 2.5rem 0;
 }
 
 .partner-info-heading {
-  font-size: 1.125rem;
-  font-weight: 600;
-  margin: 0 0 1.5rem;
+  font-size: 1rem;
+  font-weight: 550;
+  word-spacing: 1px;
+  text-align: center;
+  margin: 0;
+  padding: 3rem 0 2.5rem;
 }
 
 .partner-info-items {
   list-style: none;
   margin: 0;
-  padding: 0;
+  padding: 0 0 3rem;
   display: flex;
-  flex-wrap: wrap;
-  gap: 2rem 3rem;
+  justify-content: space-evenly;
+  gap: 2rem;
 }
 
 .partner-info-item {
   display: flex;
   align-items: flex-start;
   gap: 1rem;
-  flex: 1 1 16rem;
+  flex: 0 1 22rem;
 }
 
 .partner-info-icon {
-  width: 3.5rem;
-  height: 3.5rem;
+  max-width: 150px;
+  height: 130px;
   flex-shrink: 0;
 }
 
-.partner-info-item-label {
-  font-weight: 600;
-  margin: 0 0 0.25rem;
+.partner-info .partner-info-item-label {
+  font-weight: 550;
+  word-spacing: 1px;
+  margin: 0 0 1rem;
+}
+
+.partner-info .partner-info-item-text,
+.partner-info .partner-info-note {
+  margin: 0 0 1rem;
 }
 
 .partner-info-link {
   color: var(--primary-color);
-  font-weight: 600;
+  text-decoration: none;
+}
+
+.partner-info-link:hover,
+.partner-info-link:focus-visible {
   text-decoration: underline;
 }
 
-.partner-info-number {
-  font-size: 1.125rem;
-}
-
-.partner-info-note {
-  margin: 0.5rem 0 0;
-}
-
 .partner-info-blocks {
-  padding-top: 2rem;
+  padding-top: 1rem;
   padding-bottom: 1rem;
+  text-align: center;
 }
 
-.partner-info-block {
+.partner-info .partner-info-block {
   margin: 0 0 1rem;
 }
 
@@ -79,4 +86,15 @@
 .partner-info-img {
   max-width: 100%;
   height: auto;
+}
+
+@media (max-width: 870px) {
+  .partner-info-items {
+    flex-direction: column;
+    gap: 3rem;
+  }
+
+  .partner-info-item {
+    flex-basis: auto;
+  }
 }

@@ -2,7 +2,7 @@ import { ReactNode, useContext } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
 import DescriptionIcon from '@mui/icons-material/Description';
 import { Context } from '../Wrapper/Wrapper';
-import { HelpPanelItem, PartnerInfoBlock, PartnerMessage } from '../Referrer/referrerHook';
+import { HelpPanelItem, LocalizedUrl, PartnerInfoBlock, PartnerMessage } from '../Referrer/referrerHook';
 import { hasLogo, renderLogoSource } from '../Referrer/referrerDataInfo';
 import { smsHref, telHref } from '../Referrer/footerPhone';
 import { localizedUrl } from '../StandardHeader/StandardHeader';
@@ -11,12 +11,10 @@ import textIcon from '../../Assets/icons/helpPanel/textIcon.png';
 import chatIcon from '../../Assets/icons/helpPanel/chatIcon.png';
 import './PartnerInfo.css';
 
-// A phone item with this value dials the referrer's footerPhone.
-export const PHONE_PLACEHOLDER = '{phone}';
-
 const EMPTY_PARTNER_INFO = { helpPanel: null, blocks: [] };
+const USES_PHONE = /\{\s*phone\s*[,}]/;
 
-// Each icon sits beside a visible label that says the same thing, so screen readers skip it.
+// Each icon sits beside a visible heading that says the same thing, so screen readers skip it.
 const ICONS: Record<HelpPanelItem['type'], ReactNode> = {
   phone: <img src={dialIcon} alt="" aria-hidden="true" className="partner-info-icon" />,
   text: <img src={textIcon} alt="" aria-hidden="true" className="partner-info-icon" />,
@@ -25,65 +23,71 @@ const ICONS: Record<HelpPanelItem['type'], ReactNode> = {
   form: (
     <DescriptionIcon
       className="partner-info-icon-svg"
-      sx={{ fontSize: '3.5rem', color: '#005191', flexShrink: 0 }}
+      sx={{ fontSize: '8rem', color: '#005191', flexShrink: 0 }}
       aria-hidden="true"
     />
   ),
 };
 
-const bold = (chunks: ReactNode[]) => <strong>{chunks}</strong>;
+// The text a <tel> or <sms> tag wraps, with {phone} already filled in, so the link dials what it shows.
+function chunkText(chunks: ReactNode[]): string {
+  return chunks.map((chunk) => (typeof chunk === 'string' || typeof chunk === 'number' ? String(chunk) : '')).join('');
+}
 
-type PartnerTextProps = { message: PartnerMessage; phone: string };
+type PartnerTextProps = { message: PartnerMessage; phone: string; url?: string };
 
-// Partner text can show the referrer's footerPhone as {phone} and mark bold with <b>.
-const PartnerText = ({ message, phone }: PartnerTextProps) => (
-  <FormattedMessage id={message.id} defaultMessage={message.defaultMessage} values={{ phone, b: bold }} />
+// Partner text: {phone} shows the referrer's footerPhone, <b> and <i> style it, <tel> and <sms> make
+// the number they wrap a call or text link, and <link> links to the item's url.
+const PartnerText = ({ message, phone, url }: PartnerTextProps) => (
+  <FormattedMessage
+    id={message.id}
+    defaultMessage={message.defaultMessage}
+    values={{
+      phone,
+      b: (chunks: ReactNode[]) => <strong>{chunks}</strong>,
+      i: (chunks: ReactNode[]) => <em>{chunks}</em>,
+      tel: (chunks: ReactNode[]) => (
+        <a href={telHref(chunkText(chunks))} className="partner-info-link">
+          {chunks}
+        </a>
+      ),
+      sms: (chunks: ReactNode[]) => (
+        <a href={smsHref(chunkText(chunks))} className="partner-info-link">
+          {chunks}
+        </a>
+      ),
+      link: (chunks: ReactNode[]) => (
+        <a href={url} target="_blank" rel="noopener noreferrer" className="partner-info-link">
+          {chunks}
+        </a>
+      ),
+    }}
+  />
 );
+
+const itemUrl = (url: LocalizedUrl | undefined, locale: string) =>
+  url === undefined ? undefined : localizedUrl(url, locale);
 
 type HelpItemProps = { item: HelpPanelItem; phone: string; locale: string };
 
-const HelpItem = ({ item, phone, locale }: HelpItemProps) => {
-  const label = <PartnerText message={item.label} phone={phone} />;
-  let content: ReactNode;
-
-  if (item.type === 'phone' || item.type === 'text') {
-    const number = item.type === 'phone' && item.value === PHONE_PLACEHOLDER ? phone : item.value;
-    const href = item.type === 'phone' ? telHref(number) : smsHref(number);
-    content = (
-      <>
-        <p className="partner-info-item-label">{label}</p>
-        <a href={href} className="partner-info-link partner-info-number">
-          {number}
-        </a>
-      </>
-    );
-  } else {
-    content = (
-      <a
-        href={localizedUrl(item.value, locale)}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="partner-info-link"
-      >
-        {label}
-      </a>
-    );
-  }
-
-  return (
-    <li className="partner-info-item">
-      {ICONS[item.type]}
-      <div>
-        {content}
-        {item.note && (
-          <p className="partner-info-note">
-            <PartnerText message={item.note} phone={phone} />
-          </p>
-        )}
-      </div>
-    </li>
-  );
-};
+const HelpItem = ({ item, phone, locale }: HelpItemProps) => (
+  <li className="partner-info-item">
+    {ICONS[item.type]}
+    <div>
+      <p className="partner-info-item-label">
+        <PartnerText message={item.label} phone={phone} />
+      </p>
+      <p className="partner-info-item-text">
+        <PartnerText message={item.text} phone={phone} url={itemUrl(item.url, locale)} />
+      </p>
+      {item.note && (
+        <p className="partner-info-note">
+          <PartnerText message={item.note} phone={phone} />
+        </p>
+      )}
+    </div>
+  </li>
+);
 
 type BlockProps = { block: PartnerInfoBlock; phone: string; locale: string };
 
@@ -120,6 +124,9 @@ const Block = ({ block, phone, locale }: BlockProps) => {
   );
 };
 
+const usesPhone = (item: HelpPanelItem): boolean =>
+  USES_PHONE.test(item.text.defaultMessage) || (item.note !== undefined && USES_PHONE.test(item.note.defaultMessage));
+
 // The partner information section of the standard layout: an optional help panel, then the
 // partner's text, links and images, all from the referrer's partnerInfo setting.
 const PartnerInfo = () => {
@@ -127,10 +134,8 @@ const PartnerInfo = () => {
   const { helpPanel, blocks } = getReferrer('partnerInfo', EMPTY_PARTNER_INFO);
   const phone = getReferrer('footerPhone', '');
 
-  // An item that dials footerPhone is hidden when the referrer has none, as the old footers did.
-  const items = (helpPanel?.items ?? []).filter(
-    (item) => !(item.type === 'phone' && item.value === PHONE_PLACEHOLDER && phone === ''),
-  );
+  // An item that shows footerPhone is hidden when the referrer has none, as the old footers hid it.
+  const items = (helpPanel?.items ?? []).filter((item) => phone !== '' || !usesPhone(item));
 
   if (items.length === 0 && blocks.length === 0) return null;
 
