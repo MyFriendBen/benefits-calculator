@@ -4,6 +4,7 @@ import { Context } from '../Wrapper/Wrapper';
 import PartnerInfo from './PartnerInfo';
 
 jest.mock('../Referrer/referrerDataInfo', () => ({
+  hasLogo: (source: string) => source === 'Partner_Banner',
   renderLogoSource: (source: string, alt: string, className: string) => (
     <img alt={alt} className={className} data-source={source} />
   ),
@@ -60,7 +61,12 @@ const BLOCKS = {
       text: { id: 'partner.privacy', defaultMessage: 'Partner Privacy Policy' },
       url: { 'en-us': 'https://partner.example.org/privacy', es: 'https://partner.example.org/es/privacy' },
     },
-    { type: 'image', source: 'Partner_Banner', alt: { id: 'partner.banner', defaultMessage: 'Partner banner' } },
+    {
+      type: 'image',
+      source: 'Partner_Banner',
+      alt: { id: 'partner.banner', defaultMessage: 'Partner banner, call {phone}' },
+    },
+    { type: 'image', source: 'Not_Registered_Yet', alt: { id: 'partner.missing', defaultMessage: 'Missing image' } },
   ],
 };
 
@@ -120,7 +126,7 @@ describe('PartnerInfo', () => {
     expect(screen.queryAllByRole('img')).toHaveLength(0);
     expect(container.querySelector('img.partner-info-icon')).toHaveAttribute('alt', '');
     expect(container.querySelector('img.partner-info-icon')).toHaveAttribute('aria-hidden', 'true');
-    expect(container.querySelector('svg.partner-info-icon')).toHaveAttribute('aria-hidden', 'true');
+    expect(container.querySelector('svg.partner-info-icon-svg')).toHaveAttribute('aria-hidden', 'true');
   });
 
   it('hides an item that dials footerPhone when the referrer has none', () => {
@@ -138,7 +144,20 @@ describe('PartnerInfo', () => {
     expect(container).toBeEmptyDOMElement();
   });
 
-  it('renders text, links in the current language, and images', () => {
+  it('fills {phone} only in phone items', () => {
+    const partnerInfo = {
+      helpPanel: {
+        heading: { id: 'partner.help', defaultMessage: 'Help' },
+        items: [{ type: 'text', label: { id: 'partner.text', defaultMessage: 'Text' }, value: '{phone}' }],
+      },
+      blocks: [],
+    };
+    renderPartnerInfo({ partnerInfo, footerPhone: '(866) 760-6489' });
+
+    expect(screen.queryByText('(866) 760-6489')).not.toBeInTheDocument();
+  });
+
+  it('renders text, links in the current language, and registered images', () => {
     renderPartnerInfo({ partnerInfo: BLOCKS, footerPhone: '704-376-1600' }, 'es');
 
     expect(screen.getByText(/Call 704-376-1600 for/)).toBeInTheDocument();
@@ -147,8 +166,9 @@ describe('PartnerInfo', () => {
       'href',
       'https://partner.example.org/es/privacy',
     );
-    const image = screen.getByRole('img', { name: 'Partner banner' });
+    const image = screen.getByRole('img', { name: 'Partner banner, call 704-376-1600' });
     expect(image).toHaveAttribute('data-source', 'Partner_Banner');
+    expect(screen.getAllByRole('img')).toHaveLength(1);
     expect(screen.queryByRole('list')).not.toBeInTheDocument();
   });
 });

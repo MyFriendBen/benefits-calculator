@@ -3,7 +3,7 @@ import { FormattedMessage, useIntl } from 'react-intl';
 import DescriptionIcon from '@mui/icons-material/Description';
 import { Context } from '../Wrapper/Wrapper';
 import { HelpPanelItem, PartnerInfoBlock, PartnerMessage } from '../Referrer/referrerHook';
-import { renderLogoSource } from '../Referrer/referrerDataInfo';
+import { hasLogo, renderLogoSource } from '../Referrer/referrerDataInfo';
 import { smsHref, telHref } from '../Referrer/footerPhone';
 import { localizedUrl } from '../StandardHeader/StandardHeader';
 import dialIcon from '../../Assets/icons/helpPanel/dialIcon.png';
@@ -21,7 +21,14 @@ const ICONS: Record<HelpPanelItem['type'], ReactNode> = {
   phone: <img src={dialIcon} alt="" aria-hidden="true" className="partner-info-icon" />,
   text: <img src={textIcon} alt="" aria-hidden="true" className="partner-info-icon" />,
   chat: <img src={chatIcon} alt="" aria-hidden="true" className="partner-info-icon" />,
-  form: <DescriptionIcon className="partner-info-icon partner-info-icon-svg" aria-hidden="true" />,
+  // MUI's own icon styles win over app CSS, so this one is styled here: the PNGs' size and blue.
+  form: (
+    <DescriptionIcon
+      className="partner-info-icon-svg"
+      sx={{ fontSize: '3.5rem', color: '#005191', flexShrink: 0 }}
+      aria-hidden="true"
+    />
+  ),
 };
 
 const bold = (chunks: ReactNode[]) => <strong>{chunks}</strong>;
@@ -40,7 +47,7 @@ const HelpItem = ({ item, phone, locale }: HelpItemProps) => {
   let content: ReactNode;
 
   if (item.type === 'phone' || item.type === 'text') {
-    const number = item.value === PHONE_PLACEHOLDER ? phone : item.value;
+    const number = item.type === 'phone' && item.value === PHONE_PLACEHOLDER ? phone : item.value;
     const href = item.type === 'phone' ? telHref(number) : smsHref(number);
     content = (
       <>
@@ -84,7 +91,10 @@ const Block = ({ block, phone, locale }: BlockProps) => {
   const intl = useIntl();
 
   if (block.type === 'image') {
-    const alt = intl.formatMessage({ id: block.alt.id, defaultMessage: block.alt.defaultMessage });
+    // An image this screener doesn't have yet (its config can ship first) is left out, rather than
+    // falling back to the MyFriendBen logo the way header logos do.
+    if (!hasLogo(block.source)) return null;
+    const alt = intl.formatMessage({ id: block.alt.id, defaultMessage: block.alt.defaultMessage }, { phone });
     return <div className="partner-info-image">{renderLogoSource(block.source, alt, 'partner-info-img', locale)}</div>;
   }
 

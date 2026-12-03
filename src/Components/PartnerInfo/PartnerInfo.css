@@ -1,4 +1,5 @@
-.partner-info {
+.partner-info,
+.partner-info p {
   color: #505050;
   font-size: 1rem;
   line-height: 1.5;
@@ -41,11 +42,6 @@
   width: 3.5rem;
   height: 3.5rem;
   flex-shrink: 0;
-}
-
-/* Matches the color of the PNG icons beside it. */
-.partner-info-icon-svg {
-  color: #005191;
 }
 
 .partner-info-item-label {
