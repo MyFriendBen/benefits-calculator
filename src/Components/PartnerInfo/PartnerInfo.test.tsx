@@ -152,7 +152,7 @@ describe('PartnerInfo', () => {
     expect(container).toBeEmptyDOMElement();
   });
 
-  it('puts links that follow each other side by side in one row', () => {
+  it('renders links in config order, with only a link right after another marked as its neighbor', () => {
     const link = (id: string, url: string) => ({ type: 'link', text: message(id, id), url });
     const partnerInfo = {
       helpPanel: null,
@@ -166,22 +166,25 @@ describe('PartnerInfo', () => {
     };
     const { container } = renderPartnerInfo({ partnerInfo });
 
-    const rows = container.querySelectorAll('ul.partner-info-link-row');
-    expect(rows).toHaveLength(2);
+    const blocks = container.querySelector('.partner-info-blocks') as HTMLElement;
+    expect(Array.from(blocks.children).map((child) => `${child.tagName} ${child.textContent}`)).toEqual([
+      'P About us',
+      'A Terms',
+      'A Privacy',
+      'P More',
+      'A Contact',
+    ]);
+    // The divider's CSS selector: a link block directly after another link block.
     expect(
-      within(rows[0] as HTMLElement)
-        .getAllByRole('link')
-        .map((a) => a.textContent),
-    ).toEqual(['Terms', 'Privacy']);
-    expect(
-      within(rows[1] as HTMLElement)
-        .getAllByRole('link')
-        .map((a) => a.textContent),
-    ).toEqual(['Contact']);
+      Array.from(blocks.querySelectorAll('.partner-info-block-link + .partner-info-block-link')).map(
+        (a) => a.textContent,
+      ),
+    ).toEqual(['Privacy']);
     expect(screen.getByRole('link', { name: 'Privacy' })).toHaveAttribute(
       'href',
       'https://partner.example.org/privacy',
     );
+    expect(screen.getByRole('link', { name: 'Privacy' })).toHaveAttribute('target', '_blank');
   });
 
   it('renders text, links and registered images', () => {

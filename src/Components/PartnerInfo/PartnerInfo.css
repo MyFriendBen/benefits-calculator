@@ -81,18 +81,14 @@
   margin: 0 0 1rem;
 }
 
-/* Consecutive links sit side by side, divided by a thin line, and wrap on narrow screens. */
-.partner-info-link-row {
-  list-style: none;
+/* Links sit inline, so consecutive links share a line and wrap on narrow screens. Inline-block keeps
+   their bottom margin, which inline elements ignore. Only a link right after another gets a divider. */
+.partner-info-blocks > .partner-info-block-link {
+  display: inline-block;
   margin: 0 0 1rem;
-  padding: 0;
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  row-gap: 0.5rem;
 }
 
-.partner-info-link-row li + li {
+.partner-info-block-link + .partner-info-block-link {
   border-left: 1px solid #505050;
   margin-left: 0.75rem;
   padding-left: 0.75rem;
