@@ -1,4 +1,4 @@
-import { isValidElement, ReactNode, useContext } from 'react';
+import { ReactNode, useContext } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
 import DescriptionIcon from '@mui/icons-material/Description';
 import { Context } from '../Wrapper/Wrapper';
@@ -28,14 +28,9 @@ const ICONS: Record<HelpPanelItem['type'], ReactNode> = {
   ),
 };
 
-// The text a <tel> or <sms> tag wraps, with {phone} already filled in and through any <b> or <i>
-// inside it, so the link dials what it shows.
-function chunkText(chunks: ReactNode): string {
-  if (typeof chunks === 'string' || typeof chunks === 'number') return String(chunks);
-  if (Array.isArray(chunks)) return chunks.map(chunkText).join('');
-  if (isValidElement<{ children?: ReactNode }>(chunks)) return chunkText(chunks.props.children);
-  return '';
-}
+// The text a <tel> or <sms> tag wraps, with {phone} already filled in, so the link dials what it
+// shows. The API config check keeps tags out of these links, so every chunk is a string.
+const chunkText = (chunks: ReactNode[]): string => chunks.join('');
 
 type PartnerTextProps = { message: PartnerMessage; phone: string; url?: string };
 

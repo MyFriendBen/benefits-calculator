@@ -138,13 +138,6 @@ describe('PartnerInfo', () => {
     expect(container.querySelector('svg.partner-info-icon-svg')).toHaveAttribute('aria-hidden', 'true');
   });
 
-  it('dials the number a <tel> wraps through bold text', () => {
-    const item = { type: 'phone', label: message('call', 'Call'), text: message('bold', '<tel><b>2-1-1</b></tel>') };
-    renderPartnerInfo({ partnerInfo: { helpPanel: { heading: message('h', 'Help'), items: [item] }, blocks: [] } });
-
-    expect(screen.getByRole('link', { name: '2-1-1' })).toHaveAttribute('href', 'tel:211');
-  });
-
   it('renders nothing when the only block is an image this screener lacks', () => {
     const partnerInfo = { helpPanel: null, blocks: [BLOCKS.blocks[3]] };
     const { container } = renderPartnerInfo({ partnerInfo });
