@@ -1,6 +1,6 @@
 import { Paper, Stack, Typography, Link } from '@mui/material';
 import Box from '@mui/material/Box';
-import dialIcon from '../../../Assets/States/CO/WhiteLabels/TwoOneOneAssets/dialIcon.png';
+import dialIcon from '../../../Assets/icons/helpPanel/dialIcon.png';
 import { defineMessages, FormattedMessage, MessageDescriptor, useIntl } from 'react-intl';
 // Shares the layout classes of the 2-1-1 North Carolina footer it is modeled on.
 import '../../TwoOneOneNCComponents/TwoOneOneFooterNC/TwoOneOneFooterNC.css';

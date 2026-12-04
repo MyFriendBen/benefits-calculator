@@ -1,0 +1,115 @@
+/* Sizes and spacing follow the help panels partners have today (TwoOneOneFooterCO.css). */
+.partner-info,
+.partner-info p {
+  color: #505050;
+  font-family: var(--font-body);
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+.partner-info-content {
+  max-width: var(--main-max-width);
+  margin: auto;
+  padding: 0 1rem;
+}
+
+.partner-info-help-panel {
+  background-color: #efefef;
+}
+
+.partner-info-heading {
+  font-size: 1rem;
+  font-weight: 550;
+  word-spacing: 1px;
+  text-align: center;
+  margin: 0;
+  padding: 3rem 0 2.5rem;
+}
+
+.partner-info-items {
+  list-style: none;
+  margin: 0;
+  padding: 0 0 3rem;
+  display: flex;
+  justify-content: space-evenly;
+  gap: 2rem;
+}
+
+.partner-info-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+  flex: 0 1 22rem;
+}
+
+.partner-info-icon {
+  max-width: 150px;
+  height: 130px;
+  flex-shrink: 0;
+}
+
+.partner-info .partner-info-item-label {
+  font-weight: 550;
+  word-spacing: 1px;
+  margin: 0 0 1rem;
+}
+
+.partner-info .partner-info-item-text,
+.partner-info .partner-info-note {
+  margin: 0 0 1rem;
+}
+
+/* Underlined, so links stand out by more than color: MyFriendBen navy is close to the grey text. */
+.partner-info-link {
+  color: var(--primary-color);
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
+.partner-info-link:hover,
+.partner-info-link:focus-visible {
+  text-decoration-thickness: 2px;
+}
+
+.partner-info-blocks {
+  padding-top: 1rem;
+  padding-bottom: 1rem;
+  text-align: center;
+}
+
+.partner-info .partner-info-block {
+  margin: 0 0 1rem;
+}
+
+/* Links sit inline, so consecutive links share a line and wrap on narrow screens. Inline-block keeps
+   their bottom margin, which inline elements ignore. Only a link right after another gets a divider. */
+.partner-info-blocks > .partner-info-block-link {
+  display: inline-block;
+  margin: 0 0 1rem;
+}
+
+.partner-info-block-link + .partner-info-block-link {
+  border-left: 1px solid #505050;
+  margin-left: 0.75rem;
+  padding-left: 0.75rem;
+}
+
+.partner-info-image {
+  margin: 0 0 1rem;
+}
+
+.partner-info-img {
+  max-width: 100%;
+  height: auto;
+}
+
+@media (max-width: 870px) {
+  .partner-info-items {
+    flex-direction: column;
+    gap: 3rem;
+  }
+
+  .partner-info-item {
+    flex-basis: auto;
+  }
+}

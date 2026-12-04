@@ -8,6 +8,7 @@ const stub = (name: string) => ({ __esModule: true, default: () => <div>{name}</
 jest.mock('../Header/Header', () => stub('Header'));
 jest.mock('../StandardHeader/StandardHeader', () => stub('StandardHeader'));
 jest.mock('../Footer/Footer', () => stub('Footer'));
+jest.mock('../PartnerInfo/PartnerInfo', () => stub('PartnerInfo'));
 jest.mock('../TwoOneOneCOComponents/TwoOneOneHeaderCO/TwoOneOneHeaderCO', () => stub('TwoOneOneHeaderCO'));
 jest.mock('../TwoOneOneCOComponents/TwoOneOneFooterCO/TwoOneOneFooterCO', () => stub('TwoOneOneFooterCO'));
 jest.mock('../NCHispanicFederation/NCHispanicFederationFooter/NCHispanicFederationFooter', () =>
@@ -49,6 +50,7 @@ describe('BrandedHeader and BrandedFooter', () => {
     renderLayout('broomfield', ['no_results_more_help']);
 
     expect(screen.getByText('StandardHeader')).toBeInTheDocument();
+    expect(screen.getByText('PartnerInfo')).toBeInTheDocument();
     expect(screen.getByText('Footer')).toBeInTheDocument();
   });
 
@@ -57,12 +59,14 @@ describe('BrandedHeader and BrandedFooter', () => {
 
     expect(screen.getByText('TwoOneOneHeaderCO')).toBeInTheDocument();
     expect(screen.getByText('TwoOneOneFooterCO')).toBeInTheDocument();
+    expect(screen.queryByText('PartnerInfo')).not.toBeInTheDocument();
   });
 
   it('moves a rollout partner to the standard layout when its flag is on', () => {
     renderLayout('211co', ['no_results_more_help', '211co'], { standard_layout_211co: true });
 
     expect(screen.getByText('StandardHeader')).toBeInTheDocument();
+    expect(screen.getByText('PartnerInfo')).toBeInTheDocument();
     expect(screen.getByText('Footer')).toBeInTheDocument();
   });
 
@@ -88,5 +92,6 @@ describe('BrandedHeader and BrandedFooter', () => {
     expect(screen.getByText('Header')).toBeInTheDocument();
     expect(screen.getByText('EnergyCalculatorFooter')).toBeInTheDocument();
     expect(screen.queryByText('StandardHeader')).not.toBeInTheDocument();
+    expect(screen.queryByText('PartnerInfo')).not.toBeInTheDocument();
   });
 });
