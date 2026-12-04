@@ -6,6 +6,11 @@ describe('hasLogo', () => {
     expect(hasLogo('CESN_Logo')).toBe(true);
   });
 
+  it('knows the CCLA and LANC header logos', () => {
+    expect(hasLogo('CCLA_MFBLogo')).toBe(true);
+    expect(hasLogo('LANC_MFBLogo')).toBe(true);
+  });
+
   it('rejects names the screener cannot render', () => {
     expect(hasLogo('Not_Registered_Yet')).toBe(false);
     expect(hasLogo('toString')).toBe(false);

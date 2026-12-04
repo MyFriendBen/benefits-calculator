@@ -2,6 +2,8 @@ import { render, screen, fireEvent, act } from '@testing-library/react';
 import { IntlProvider } from 'react-intl';
 import { MemoryRouter } from 'react-router-dom';
 import ShareModalAutoPopup from './ShareModalAutoPopup';
+import { Context } from '../Wrapper/Wrapper';
+import { createMockContextValue } from '../../test-utils/renderHelpers';
 
 jest.mock('../Config/configHook', () => ({
   useFeatureFlag: jest.fn(),
@@ -20,11 +22,14 @@ jest.mock('./ShareModal.css', () => ({}));
 
 const renderAutoPopup = () =>
   render(
-    <IntlProvider locale="en-us">
-      <MemoryRouter>
-        <ShareModalAutoPopup />
-      </MemoryRouter>
-    </IntlProvider>,
+    // The modal reads the page's share link from the referrer config, which the app always provides.
+    <Context.Provider value={createMockContextValue()}>
+      <IntlProvider locale="en-us">
+        <MemoryRouter>
+          <ShareModalAutoPopup />
+        </MemoryRouter>
+      </IntlProvider>
+    </Context.Provider>,
   );
 
 const advanceToVisible = () => {

@@ -196,6 +196,68 @@ describe('ShareModal', () => {
     expect(screen.getByRole('button', { name: /English/ })).toBeInTheDocument();
   });
 
+  describe('the link it shares', () => {
+    const CCLA_LINK = 'https://screener.myfriendben.org/nc/step-1?referrer=ccla';
+    const shareLinkIs = (shareLink: string) => ({
+      getReferrer: jest.fn((key: string, fallback?: unknown) => (key === 'shareLink' ? shareLink : fallback)),
+    });
+
+    beforeEach(() => {
+      Object.defineProperty(navigator, 'userAgent', {
+        value: 'Mozilla/5.0 (iPhone; CPU iPhone OS 14)',
+        configurable: true,
+      });
+      Object.assign(navigator, {
+        clipboard: { writeText: jest.fn().mockResolvedValue(undefined) },
+      });
+    });
+
+    const sharedLinks = async () => {
+      continueFromLanguageStep();
+      const sms = decodeURIComponent(screen.getByText('SMS').closest('a')!.getAttribute('href')!);
+      const whatsapp = decodeURIComponent(screen.getByText('WhatsApp').closest('a')!.getAttribute('href')!);
+      await act(async () => {
+        fireEvent.click(screen.getByText('Copy Link'));
+      });
+      const copied = (navigator.clipboard.writeText as jest.Mock).mock.calls[0][0];
+      fireEvent.click(screen.getByText('Email'));
+      const gmail = decodeURIComponent(screen.getByText('Gmail').closest('a')!.getAttribute('href')!);
+      return { sms, whatsapp, copied, gmail };
+    };
+
+    it('shares the partner’s own link in every channel on a partner page', async () => {
+      renderModal(true, jest.fn(), { whiteLabel: 'nc', ...shareLinkIs(CCLA_LINK) });
+      const { sms, whatsapp, copied, gmail } = await sharedLinks();
+
+      expect(sms).toContain(CCLA_LINK);
+      expect(whatsapp).toContain(CCLA_LINK);
+      expect(gmail).toContain(CCLA_LINK);
+      expect(copied).toBe(CCLA_LINK);
+      expect(sms).not.toContain('/share/');
+    });
+
+    it('keeps the friend-referral links when the page has only the plain default link', async () => {
+      renderModal(true, jest.fn(), { whiteLabel: 'co', ...shareLinkIs('https://screener.myfriendben.org') });
+      const { sms, whatsapp, copied, gmail } = await sharedLinks();
+
+      expect(sms).toContain('https://screener.myfriendben.org/share/sms');
+      expect(whatsapp).toContain('https://screener.myfriendben.org/share/whatsapp');
+      expect(gmail).toContain('https://screener.myfriendben.org/share/email');
+      expect(copied).toBe('https://screener.myfriendben.org');
+    });
+
+    it('keeps the friend-referral links on the energy calculator', async () => {
+      renderModal(true, jest.fn(), {
+        whiteLabel: 'cesn',
+        ...shareLinkIs('https://screener.myfriendben.org/cesn?referrer=cudenver'),
+      });
+      const { sms, copied } = await sharedLinks();
+
+      expect(sms).toContain('https://screener.myfriendben.org/share/sms');
+      expect(copied).toBe('https://screener.myfriendben.org');
+    });
+  });
+
   describe('sharing in a language the sender is not using', () => {
     const pickSpanish = async () => {
       fireEvent.mouseDown(screen.getByRole('button', { name: /English/ }));
