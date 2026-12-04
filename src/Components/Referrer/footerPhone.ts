@@ -1,24 +1,22 @@
-const DECIMAL_DIGIT = /\p{Nd}/u;
+// Where 0 sits in each digit set our translations use besides 0-9. Machine translation writes numbers in
+// a language's own digits: in December 2026, production translations did so in most Nepali and Burmese
+// text with digits (including "२-१-१" in partner footers) and in a few Arabic ones (including crisis
+// line numbers). A call or text link needs 0-9, so these map back. A language with digits not listed
+// here dials nothing until its zero is added; the API's partner page check lists the same sets.
+const OTHER_ZEROS = [
+  '٠', // Arabic-Indic (Arabic, Urdu)
+  '०', // Devanagari (Nepali)
+  '၀', // Myanmar (Burmese)
+].map((zero) => zero.codePointAt(0) as number);
 
-// Unicode's decimal digits come in runs of ten consecutive code points, 0 to 9, so a digit's value is
-// its distance from the start of its run, counted in tens.
-function digitValue(digit: string): number {
-  let codePoint = digit.codePointAt(0) as number;
-  let offset = 0;
-  while (DECIMAL_DIGIT.test(String.fromCodePoint(codePoint - 1))) {
-    codePoint -= 1;
-    offset += 1;
-  }
-  return offset % 10;
-}
-
-// The digits of a displayed number as 0-9, so a translation that writes it in another script's digits
-// (Nepali "२-१-१") still dials 211.
+// The digits of a displayed number as 0-9, so "२-१-१" dials 211.
 function dialDigits(number: string): string {
-  return Array.from(number)
-    .filter((char) => DECIMAL_DIGIT.test(char))
-    .map(digitValue)
-    .join('');
+  return Array.from(number, (char) => {
+    if (char >= '0' && char <= '9') return char;
+    const codePoint = char.codePointAt(0) as number;
+    const zero = OTHER_ZEROS.find((start) => codePoint >= start && codePoint <= start + 9);
+    return zero === undefined ? '' : String(codePoint - zero);
+  }).join('');
 }
 
 // Builds the tel: link from the number the footer displays, so the two can't disagree.

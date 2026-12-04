@@ -13,6 +13,10 @@ describe('telHref', () => {
     expect(telHref('၂-၁-၁')).toBe('tel:211'); // Burmese
     expect(telHref('(८६६) ७६०-६४८९')).toBe('tel:8667606489');
   });
+
+  it('drops digits from a set it does not list', () => {
+    expect(telHref('২-১-১')).toBe('tel:'); // Bengali
+  });
 });
 
 describe('smsHref', () => {
