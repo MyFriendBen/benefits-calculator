@@ -35,6 +35,8 @@ import HispanicFederation_MFBLogo from '../../Assets/States/NC/WhiteLabels/Hispa
 import KS211_MFBLogo from '../../Assets/States/KS/WhiteLabels/TwoOneOneAssets/ks211_mfb_logo.png';
 import MO211_MFBLogo from '../../Assets/States/MO/WhiteLabels/TwoOneOneAssets/mo211_mfb_logo.png';
 import NJ211_MFBLogo from '../../Assets/States/NJ/WhiteLabels/TwoOneOneAssets/nj211_mfb_logo.png';
+import CCLA_MFBLogo from '../../Assets/States/NC/WhiteLabels/CclaAssets/ccla_mfb_logo_v2.png';
+import LANC_MFBLogo from '../../Assets/States/NC/WhiteLabels/LancAssets/lanc_mfb_logo.png';
 // CU Denver reversed/white logo — derived from CU Denver's color PNG by recoloring the dark
 // ink to white and keeping the gold shield, so it reads on the black cu_denver header.
 import CUDenverLogo from '../../Assets/States/CO/WhiteLabels/CUDenver/CUDenver_Logo_White.png';
@@ -85,6 +87,8 @@ const logoMap: { [key: string]: string | undefined } = {
   KS211_MFBLogo: KS211_MFBLogo,
   MO211_MFBLogo: MO211_MFBLogo,
   NJ211_MFBLogo: NJ211_MFBLogo,
+  CCLA_MFBLogo: CCLA_MFBLogo,
+  LANC_MFBLogo: LANC_MFBLogo,
 };
 
 // Names renderLogoSource resolves to a registered image per language, rather than looking them up directly.
