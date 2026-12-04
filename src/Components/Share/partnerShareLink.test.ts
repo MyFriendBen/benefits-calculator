@@ -10,9 +10,9 @@ describe('partnerShareLink', () => {
     );
   });
 
-  it('normalizes a link with no path, as the 2-1-1 Colorado one is written', () => {
-    expect(partnerShareLink('https://screener.myfriendben.org?referrer=211co', false)).toBe(
-      'https://screener.myfriendben.org/?referrer=211co',
+  it('normalizes a link with no path', () => {
+    expect(partnerShareLink('https://screener.myfriendben.org?referrer=211nj', false)).toBe(
+      'https://screener.myfriendben.org/?referrer=211nj',
     );
   });
 
