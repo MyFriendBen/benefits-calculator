@@ -10,7 +10,7 @@ import useReferrer, { ReferrerData } from '../Referrer/referrerHook';
 import { useGetConfig } from '../Config/configHook';
 import { rightToLeftLanguages, Language } from '../../Assets/languageOptions';
 import { HtmlLangUpdater } from '../HtmlLangUpdater/HtmlLangUpdater';
-import { getSelectedLanguage, useLanguagePreference } from './useLanguagePreference';
+import { getStoredLanguage, useLanguagePreference } from './useLanguagePreference';
 import { ALL_VALID_WHITE_LABELS, WhiteLabel } from '../../Types/WhiteLabel';
 
 const EMPTY_REFERRAL_OPTIONS: ReferralOptions = { generic: {}, partners: {} };
@@ -186,7 +186,7 @@ const Wrapper = (props: PropsWithChildren<{}>) => {
   let [translations, setTranslations] = useState<{ Language: { [key: string]: string } } | {}>({});
 
   const initializeLocale = () => {
-    let defaultLanguage = getSelectedLanguage();
+    let defaultLanguage = getStoredLanguage();
 
     const userLanguage = navigator.language.toLowerCase() as Language;
 
