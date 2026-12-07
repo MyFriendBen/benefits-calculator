@@ -15,8 +15,13 @@ import { Page } from '@playwright/test';
 export async function pinFeatureFlags(page: Page, flags: Record<string, boolean>): Promise<void> {
   await page.route('**/api/configuration/**', async (route) => {
     const response = await route.fetch();
-    const items: { feature_flags?: Record<string, boolean> }[] = await response.json();
-    for (const item of items) {
+    const items: unknown = response.ok() ? await response.json().catch(() => null) : null;
+    // Pass an error or unexpected body through unchanged, so the test fails on the real API response.
+    if (!Array.isArray(items)) {
+      await route.fulfill({ response });
+      return;
+    }
+    for (const item of items as { feature_flags?: Record<string, boolean> }[]) {
       item.feature_flags = { ...(item.feature_flags ?? {}), ...flags };
     }
     await route.fulfill({ response, json: items });
