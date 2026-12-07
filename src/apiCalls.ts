@@ -1,3 +1,4 @@
+import { HttpError } from './Assets/httpError';
 import { Language } from './Assets/languageOptions';
 import { Category, Program } from './Components/CurrentBenefits/CurrentBenefits';
 import {
@@ -71,7 +72,9 @@ const postMessage = async (messageData: SendMessageRequestData) => {
     headers: header,
   }).then((response) => {
     if (!response.ok) {
-      throw new Error(`${response.status} ${response.statusText}`);
+      // Typed, so Save My Results can tell a send limit (429) or a number that
+      // can't take texts (422) from any other failure.
+      throw HttpError.fromResponse(response);
     }
     return response.json();
   });

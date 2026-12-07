@@ -4,6 +4,7 @@ import { MemoryRouter, Routes, Route } from 'react-router-dom';
 import { Context } from '../../Wrapper/Wrapper';
 import SaveMyResultsModal from './SaveMyResultsModal';
 import { postMessage } from '../../../apiCalls';
+import { HttpError } from '../../../Assets/httpError';
 
 jest.mock('../../../apiCalls', () => ({
   postMessage: jest.fn(),
@@ -378,6 +379,91 @@ describe('SaveMyResultsModal', () => {
         expect(screen.getByText('Please enter a 10 digit phone number')).toBeInTheDocument();
       });
       expect(postMessage).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('send failures', () => {
+    const sendSms = () => {
+      renderModal();
+      fireEvent.click(screen.getByText('SMS'));
+      fireEvent.change(screen.getByTestId('phone-input'), { target: { value: '3031234567' } });
+      fireEvent.click(screen.getByText('Send Results'));
+    };
+
+    const sendEmail = () => {
+      renderModal();
+      fireEvent.click(screen.getByText('Email'));
+      fireEvent.change(screen.getByPlaceholderText('your.email@example.com'), {
+        target: { value: 'test@example.com' },
+      });
+      fireEvent.click(screen.getByText('Send Results'));
+    };
+
+    it('says when to try again after hitting the send limit, and what works now', async () => {
+      (postMessage as jest.Mock).mockRejectedValue(new HttpError(429, 'Too Many Requests', 2700));
+      sendSms();
+
+      expect(
+        await screen.findByText(
+          "We can't send any more results right now. Please try again in 45 minutes, or go back and copy the link to your results.",
+        ),
+      ).toBeInTheDocument();
+      expect(screen.queryByText('Failed to send. Please try again.')).not.toBeInTheDocument();
+      expect(screen.getByTestId('phone-input')).toBeInTheDocument();
+    });
+
+    it('rounds a long wait up to hours', async () => {
+      (postMessage as jest.Mock).mockRejectedValue(new HttpError(429, 'Too Many Requests', 5 * 3600 + 1));
+      sendSms();
+
+      expect(await screen.findByText(/Please try again in 6 hours,/)).toBeInTheDocument();
+    });
+
+    it('says to try again later when the wait is unknown', async () => {
+      (postMessage as jest.Mock).mockRejectedValue(new HttpError(429, 'Too Many Requests', null));
+      sendSms();
+
+      expect(
+        await screen.findByText(
+          "We can't send any more results right now. Please try again later, or go back and copy the link to your results.",
+        ),
+      ).toBeInTheDocument();
+    });
+
+    it('shows the send limit on the email form too', async () => {
+      // The per-connection limit covers emails as well as texts.
+      (postMessage as jest.Mock).mockRejectedValue(new HttpError(429, 'Too Many Requests', 60));
+      sendEmail();
+
+      expect(await screen.findByText(/Please try again in 1 minute,/)).toBeInTheDocument();
+    });
+
+    it('says a number that cannot receive texts, and points to email or the link', async () => {
+      (postMessage as jest.Mock).mockRejectedValue(new HttpError(422, 'Unprocessable Entity'));
+      sendSms();
+
+      expect(
+        await screen.findByText(
+          "This number can't receive text messages. Please try a different number, or go back to save your results by email or by copying the link.",
+        ),
+      ).toBeInTheDocument();
+    });
+
+    it('keeps the generic message for any other failure', async () => {
+      (postMessage as jest.Mock).mockRejectedValue(new HttpError(500, 'Internal Server Error'));
+      sendSms();
+
+      expect(await screen.findByText('Failed to send. Please try again.')).toBeInTheDocument();
+    });
+
+    it('clears the message once the number is edited', async () => {
+      (postMessage as jest.Mock).mockRejectedValue(new HttpError(422, 'Unprocessable Entity'));
+      sendSms();
+      await screen.findByText(/can't receive text messages/);
+
+      fireEvent.change(screen.getByTestId('phone-input'), { target: { value: '3031234568' } });
+
+      expect(screen.queryByText(/can't receive text messages/)).not.toBeInTheDocument();
     });
   });
 });
