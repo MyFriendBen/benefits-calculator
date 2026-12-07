@@ -2,7 +2,7 @@ import { ReactNode, useContext } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
 import DescriptionIcon from '@mui/icons-material/Description';
 import { Context } from '../Wrapper/Wrapper';
-import { HelpPanelItem, LocalizedUrl, PartnerInfoBlock, PartnerMessage } from '../Referrer/referrerHook';
+import { HelpPanelItem, PartnerInfoBlock, PartnerLink, PartnerMessage } from '../Referrer/referrerHook';
 import { hasLogo, renderLogoSource } from '../Referrer/referrerDataInfo';
 import { smsHref, telHref } from '../Referrer/footerPhone';
 import { localizedUrl } from '../StandardHeader/StandardHeader';
@@ -28,43 +28,51 @@ const ICONS: Record<HelpPanelItem['type'], ReactNode> = {
   ),
 };
 
-// The text a <tel> or <sms> tag wraps, with {phone} already filled in, so the link dials what it
-// shows. The API config check keeps tags out of these links, so every chunk is a string.
-const chunkText = (chunks: ReactNode[]): string => chunks.join('');
+type PartnerLinks = Record<string, PartnerLink>;
 
-type PartnerTextProps = { message: PartnerMessage; phone: string; url?: string };
+// The element a link placeholder stands for. A call or text link shows its number as config writes it;
+// a web link shows its own text, in the page's language.
+const linkElement = (link: PartnerLink, locale: string): ReactNode => {
+  if ('tel' in link) {
+    return (
+      <a href={telHref(link.tel)} className="partner-info-link">
+        {link.tel}
+      </a>
+    );
+  }
+  if ('sms' in link) {
+    return (
+      <a href={smsHref(link.sms)} className="partner-info-link">
+        {link.sms}
+      </a>
+    );
+  }
+  return (
+    <a href={localizedUrl(link.url, locale)} target="_blank" rel="noopener noreferrer" className="partner-info-link">
+      <FormattedMessage id={link.text.id} defaultMessage={link.text.defaultMessage} />
+    </a>
+  );
+};
 
-// Partner text: {phone} shows the referrer's footerPhone, <b> and <i> style it, <tel> and <sms> make
-// the number they wrap a call or text link, and <link> links to the item's url.
-const PartnerText = ({ message, phone, url }: PartnerTextProps) => (
-  <FormattedMessage
-    id={message.id}
-    defaultMessage={message.defaultMessage}
-    values={{
-      phone,
-      b: (chunks: ReactNode[]) => <strong>{chunks}</strong>,
-      i: (chunks: ReactNode[]) => <em>{chunks}</em>,
-      tel: (chunks: ReactNode[]) => (
-        <a href={telHref(chunkText(chunks))} className="partner-info-link">
-          {chunks}
-        </a>
-      ),
-      sms: (chunks: ReactNode[]) => (
-        <a href={smsHref(chunkText(chunks))} className="partner-info-link">
-          {chunks}
-        </a>
-      ),
-      link: (chunks: ReactNode[]) => (
-        <a href={url} target="_blank" rel="noopener noreferrer" className="partner-info-link">
-          {chunks}
-        </a>
-      ),
-    }}
-  />
-);
+type PartnerTextProps = { message: PartnerMessage; phone?: string; links?: PartnerLinks; locale?: string };
 
-const itemUrl = (url: LocalizedUrl | undefined, locale: string) =>
-  url === undefined ? undefined : localizedUrl(url, locale);
+// Partner text is plain: it carries no markup, so a translation can't break any. {phone} becomes a call
+// link to the referrer's footerPhone and each {name} the link its "links" entry describes, both built
+// here from config.
+const PartnerText = ({ message, phone = '', links = {}, locale = 'en-us' }: PartnerTextProps) => {
+  const values: Record<string, ReactNode> = {
+    phone: phone && (
+      <a href={telHref(phone)} className="partner-info-link">
+        {phone}
+      </a>
+    ),
+  };
+  for (const [name, link] of Object.entries(links)) {
+    values[name] = linkElement(link, locale);
+  }
+
+  return <FormattedMessage id={message.id} defaultMessage={message.defaultMessage} values={values} />;
+};
 
 type HelpItemProps = { item: HelpPanelItem; phone: string; locale: string };
 
@@ -73,14 +81,14 @@ const HelpItem = ({ item, phone, locale }: HelpItemProps) => (
     {ICONS[item.type]}
     <div>
       <p className="partner-info-item-label">
-        <PartnerText message={item.label} phone={phone} />
+        <PartnerText message={item.label} />
       </p>
       <p className="partner-info-item-text">
-        <PartnerText message={item.text} phone={phone} url={itemUrl(item.url, locale)} />
+        <PartnerText message={item.text} phone={phone} links={item.links} locale={locale} />
       </p>
       {item.note && (
         <p className="partner-info-note">
-          <PartnerText message={item.note} phone={phone} />
+          <PartnerText message={item.note} phone={phone} links={item.links} locale={locale} />
         </p>
       )}
     </div>
@@ -95,7 +103,7 @@ const Block = ({ block, phone, locale }: BlockProps) => {
   const intl = useIntl();
 
   if (block.type === 'image') {
-    const alt = intl.formatMessage({ id: block.alt.id, defaultMessage: block.alt.defaultMessage }, { phone });
+    const alt = intl.formatMessage({ id: block.alt.id, defaultMessage: block.alt.defaultMessage });
     return <div className="partner-info-image">{renderLogoSource(block.source, alt, 'partner-info-img', locale)}</div>;
   }
 
@@ -107,14 +115,14 @@ const Block = ({ block, phone, locale }: BlockProps) => {
         rel="noopener noreferrer"
         className="partner-info-link partner-info-block-link"
       >
-        <PartnerText message={block.text} phone={phone} />
+        <PartnerText message={block.text} />
       </a>
     );
   }
 
   return (
     <p className="partner-info-block">
-      <PartnerText message={block.text} phone={phone} />
+      <PartnerText message={block.text} phone={phone} links={block.links} locale={locale} />
     </p>
   );
 };
@@ -139,7 +147,7 @@ const PartnerInfo = () => {
         <div className="partner-info-help-panel">
           <div className="partner-info-content">
             <h2 className="partner-info-heading">
-              <PartnerText message={helpPanel.heading} phone={phone} />
+              <PartnerText message={helpPanel.heading} />
             </h2>
             <ul className="partner-info-items">
               {items.map((item, index) => (
