@@ -131,6 +131,18 @@ describe('PartnerInfo', () => {
     expect(screen.getByText('Services found within search results may involve criteria.')).toBeInTheDocument();
   });
 
+  it('keeps {phone} as the footer call link even if a link is named phone', () => {
+    const block = {
+      type: 'text',
+      text: { id: 'partner.office', defaultMessage: 'Call {phone}' },
+      links: { phone: { sms: '898-211' } },
+    };
+    renderPartnerInfo({ partnerInfo: { helpPanel: null, blocks: [block] }, footerPhone: '1-800-555-0100' });
+
+    expect(screen.getByRole('link', { name: '1-800-555-0100' })).toHaveAttribute('href', 'tel:18005550100');
+    expect(screen.queryByRole('link', { name: '898-211' })).not.toBeInTheDocument();
+  });
+
   it('builds each link from config, whatever the translation says around it', () => {
     const messages = {
       'partner.dialText': 'Marque {dial211} o {phone} gratis',

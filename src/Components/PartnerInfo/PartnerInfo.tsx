@@ -58,18 +58,17 @@ type PartnerTextProps = { message: PartnerMessage; phone?: string; links?: Partn
 
 // Partner text is plain: it carries no markup, so a translation can't break any. {phone} becomes a call
 // link to the referrer's footerPhone and each {name} the link its "links" entry describes, both built
-// here from config.
+// here from config. {phone} is always the footer phone: a "links" entry named phone is ignored.
 const PartnerText = ({ message, phone = '', links = {}, locale = 'en-us' }: PartnerTextProps) => {
-  const values: Record<string, ReactNode> = {
-    phone: phone && (
-      <a href={telHref(phone)} className="partner-info-link">
-        {phone}
-      </a>
-    ),
-  };
+  const values: Record<string, ReactNode> = {};
   for (const [name, link] of Object.entries(links)) {
     values[name] = linkElement(link, locale);
   }
+  values.phone = phone && (
+    <a href={telHref(phone)} className="partner-info-link">
+      {phone}
+    </a>
+  );
 
   return <FormattedMessage id={message.id} defaultMessage={message.defaultMessage} values={values} />;
 };
