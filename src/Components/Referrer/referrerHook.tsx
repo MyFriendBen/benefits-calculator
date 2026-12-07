@@ -26,19 +26,24 @@ export type HeaderLink = {
   url: LocalizedUrl;
 };
 
-// The partner information section between the screener and the footer. Its text may say {phone}
-// for the referrer's footerPhone and use <b> and <i>. A help panel item's label is its heading, and
-// its text wraps call numbers in <tel>, text numbers in <sms> and the link to its url in <link>.
+// A call, text or web link that partner text places with a {name} placeholder. The screener builds the
+// link from this config, so translated text carries no markup: a call or text link shows its number as
+// written here, and a web link shows its own (translated) text.
+export type PartnerLink = { tel: string } | { sms: string } | { url: LocalizedUrl; text: PartnerMessage };
+
+// The partner information section between the screener and the footer. All of its text is plain. A
+// help panel item's text and note, and a text block, can place {phone} (a call link to the referrer's
+// footerPhone) and the links they declare in "links"; a help panel item's label is its heading.
 export type HelpPanelItem = {
   type: 'phone' | 'text' | 'chat' | 'form';
   label: PartnerMessage;
   text: PartnerMessage;
-  url?: LocalizedUrl;
   note?: PartnerMessage;
+  links?: Record<string, PartnerLink>;
 };
 
 export type PartnerInfoBlock =
-  | { type: 'text'; text: PartnerMessage }
+  | { type: 'text'; text: PartnerMessage; links?: Record<string, PartnerLink> }
   | { type: 'link'; text: PartnerMessage; url: LocalizedUrl }
   | { type: 'image'; source: string; alt: PartnerMessage };
 

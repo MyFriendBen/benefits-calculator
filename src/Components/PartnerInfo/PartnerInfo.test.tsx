@@ -20,25 +20,30 @@ const TWO_ONE_ONE_CO = {
       {
         type: 'phone',
         label: message('dial', 'Dial'),
-        text: message('dialText', '<tel>Dial 2-1-1</tel> or <tel>{phone}</tel> toll free'),
+        text: message('dialText', 'Dial {dial211} or {phone} toll free'),
+        links: { dial211: { tel: '2-1-1' } },
       },
       {
         type: 'text',
         label: message('text', 'Text'),
-        text: message('textText', 'Text <b>ZIP CODE</b> to <b><sms>898-211*</sms></b>'),
+        text: message('textText', 'Text ZIP CODE to {textNumber}'),
         note: message('rates', '*Standard message and data rates may apply.'),
+        links: { textNumber: { sms: '898-211*' } },
       },
       {
         type: 'chat',
         label: message('chat', 'Chat'),
-        text: message('chatText', '<link>Click to live chat with a 2-1-1 Navigator</link>'),
-        url: 'https://www.211colorado.org/chat/#english',
+        text: message('chatText', '{chat}'),
+        links: {
+          chat: {
+            url: 'https://www.211colorado.org/chat/#english',
+            text: message('chatLink', 'Click to live chat with a 2-1-1 Navigator'),
+          },
+        },
       },
     ],
   },
-  blocks: [
-    { type: 'text', text: message('disclaimer', '<i>Services found within search results may involve criteria.</i>') },
-  ],
+  blocks: [{ type: 'text', text: message('disclaimer', 'Services found within search results may involve criteria.') }],
 };
 
 // Hispanic Federation's helpline and referral form, each with its own icon.
@@ -49,13 +54,18 @@ const HFED = {
       {
         type: 'phone',
         label: message('call', 'Call'),
-        text: message('callText', 'Call the Helpline at <tel>{phone}</tel>'),
+        text: message('callText', 'Call the Helpline at {phone}'),
       },
       {
         type: 'form',
         label: message('form', 'Referral'),
-        text: message('formText', 'Fill out the <link>Salud NC referral form</link>'),
-        url: { 'en-us': 'https://forms.office.com/r/TzwDbk2ixY', es: 'https://forms.office.com/r/es-form' },
+        text: message('formText', 'Fill out the {form}'),
+        links: {
+          form: {
+            url: { 'en-us': 'https://forms.office.com/r/TzwDbk2ixY', es: 'https://forms.office.com/r/es-form' },
+            text: message('formLink', 'Salud NC referral form'),
+          },
+        },
       },
     ],
   },
@@ -65,9 +75,13 @@ const HFED = {
 const BLOCKS = {
   helpPanel: null,
   blocks: [
-    { type: 'text', text: message('legal', 'Call <tel>{phone}</tel> for <b>free</b> legal help.') },
+    {
+      type: 'text',
+      text: message('legal', 'Call {phone} or {office} for free legal help.'),
+      links: { office: { tel: '704-376-1600' } },
+    },
     { type: 'link', text: message('privacy', 'Partner Privacy Policy'), url: 'https://partner.example.org/privacy' },
-    { type: 'image', source: 'Partner_Banner', alt: message('banner', 'Partner banner, call {phone}') },
+    { type: 'image', source: 'Partner_Banner', alt: message('banner', 'Partner banner') },
     { type: 'image', source: 'Not_Registered_Yet', alt: message('missing', 'Missing image') },
   ],
 };
@@ -101,11 +115,10 @@ describe('PartnerInfo', () => {
 
     expect(within(dial).getByText('Dial')).toBeInTheDocument();
     expect(dial).toHaveTextContent('Dial 2-1-1 or (866) 760-6489 toll free');
-    expect(within(dial).getByRole('link', { name: 'Dial 2-1-1' })).toHaveAttribute('href', 'tel:211');
+    expect(within(dial).getByRole('link', { name: '2-1-1' })).toHaveAttribute('href', 'tel:211');
     expect(within(dial).getByRole('link', { name: '(866) 760-6489' })).toHaveAttribute('href', 'tel:8667606489');
 
     expect(text).toHaveTextContent('Text ZIP CODE to 898-211*');
-    expect(within(text).getByText('ZIP CODE').tagName).toBe('STRONG');
     expect(within(text).getByRole('link', { name: '898-211*' })).toHaveAttribute('href', 'sms:898211');
     expect(within(text).getByText('*Standard message and data rates may apply.')).toBeInTheDocument();
 
@@ -115,7 +128,59 @@ describe('PartnerInfo', () => {
     expect(chatLink).toHaveAttribute('target', '_blank');
     expect(chatLink).toHaveAttribute('rel', 'noopener noreferrer');
 
-    expect(screen.getByText('Services found within search results may involve criteria.').tagName).toBe('EM');
+    expect(screen.getByText('Services found within search results may involve criteria.')).toBeInTheDocument();
+  });
+
+  it('writes call and text numbers left to right, so a right-to-left page keeps their digit order', () => {
+    renderPartnerInfo({ partnerInfo: TWO_ONE_ONE_CO, footerPhone: '(866) 760-6489' });
+
+    for (const name of ['2-1-1', '(866) 760-6489', '898-211*']) {
+      expect(screen.getByRole('link', { name })).toHaveAttribute('dir', 'ltr');
+    }
+  });
+
+  it('keeps {phone} as the footer call link even if a link is named phone', () => {
+    const block = {
+      type: 'text',
+      text: { id: 'partner.office', defaultMessage: 'Call {phone}' },
+      links: { phone: { sms: '898-211' } },
+    };
+    renderPartnerInfo({ partnerInfo: { helpPanel: null, blocks: [block] }, footerPhone: '1-800-555-0100' });
+
+    expect(screen.getByRole('link', { name: '1-800-555-0100' })).toHaveAttribute('href', 'tel:18005550100');
+    expect(screen.queryByRole('link', { name: '898-211' })).not.toBeInTheDocument();
+  });
+
+  it('builds each link from config, whatever the translation says around it', () => {
+    const messages = {
+      'partner.dialText': 'Marque {dial211} o {phone} gratis',
+      'partner.chatLink': 'Chatee con un navegador',
+    };
+    render(
+      // Messages left untranslated fall back to English, which is fine here.
+      <IntlProvider locale="es" defaultLocale="en" messages={messages} onError={() => {}}>
+        <Context.Provider
+          value={
+            {
+              getReferrer: (key: string, fallback?: unknown) =>
+                (({ partnerInfo: TWO_ONE_ONE_CO, footerPhone: '(866) 760-6489' } as Record<string, unknown>)[key] ??
+                fallback),
+              locale: 'es',
+            } as any
+          }
+        >
+          <PartnerInfo />
+        </Context.Provider>
+      </IntlProvider>,
+    );
+
+    const [dial, , chat] = within(screen.getByRole('list')).getAllByRole('listitem');
+    expect(dial).toHaveTextContent('Marque 2-1-1 o (866) 760-6489 gratis');
+    expect(within(dial).getByRole('link', { name: '2-1-1' })).toHaveAttribute('href', 'tel:211');
+    expect(within(chat).getByRole('link', { name: 'Chatee con un navegador' })).toHaveAttribute(
+      'href',
+      'https://www.211colorado.org/chat/#english',
+    );
   });
 
   it("renders Hispanic Federation's helpline and referral form in the page's language", () => {
@@ -181,15 +246,15 @@ describe('PartnerInfo', () => {
   });
 
   it('renders text, links and registered images', () => {
-    const { container } = renderPartnerInfo({ partnerInfo: BLOCKS, footerPhone: '704-376-1600' });
+    const { container } = renderPartnerInfo({ partnerInfo: BLOCKS, footerPhone: '1-800-555-0100' });
 
+    expect(screen.getByRole('link', { name: '1-800-555-0100' })).toHaveAttribute('href', 'tel:18005550100');
     expect(screen.getByRole('link', { name: '704-376-1600' })).toHaveAttribute('href', 'tel:7043761600');
-    expect(screen.getByText('free').tagName).toBe('STRONG');
     expect(screen.getByRole('link', { name: 'Partner Privacy Policy' })).toHaveAttribute(
       'href',
       'https://partner.example.org/privacy',
     );
-    const image = screen.getByRole('img', { name: 'Partner banner, call 704-376-1600' });
+    const image = screen.getByRole('img', { name: 'Partner banner' });
     expect(image).toHaveAttribute('data-source', 'Partner_Banner');
     expect(screen.getAllByRole('img')).toHaveLength(1);
     expect(container.querySelector('.partner-info-help-panel')).not.toBeInTheDocument();

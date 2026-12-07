@@ -1,4 +1,4 @@
-import { useState, useCallback, useMemo, useEffect } from 'react';
+import { useState, useCallback, useMemo, useEffect, useContext } from 'react';
 import IosShareIcon from '@mui/icons-material/IosShare';
 import EmailIcon from '@mui/icons-material/Email';
 import MailOutlineIcon from '@mui/icons-material/MailOutline';
@@ -12,6 +12,9 @@ import CopyLinkOption from '../Results/shared/CopyLinkOption';
 import SuccessView from '../Results/shared/SuccessView';
 import { useTrackEvent } from '../../Assets/analytics';
 import { useShareMessages } from './useShareMessages';
+import { partnerShareLink } from './partnerShareLink';
+import { Context } from '../Wrapper/Wrapper';
+import { useIsEnergyCalculator } from '../EnergyCalculator/hooks';
 import '../Results/shared/ModalShell.css';
 import './ShareModal.css';
 
@@ -61,6 +64,10 @@ const ShareModal = ({ open, onClose, shareLocation }: ShareModalProps) => {
   const [shareLanguage, setShareLanguage] = useState(senderLanguage);
   const { subject: shareSubject, buildBody, loading: messagesLoading } = useShareMessages(shareLanguage);
   const track = useTrackEvent();
+  const { getReferrer } = useContext(Context);
+  const isEnergyCalculator = useIsEnergyCalculator();
+  // A partner page shares the partner's own link in every channel; see partnerShareLink.
+  const partnerLink = partnerShareLink(getReferrer('shareLink', ''), isEnergyCalculator);
 
   const handleClose = useCallback(() => {
     track('screener_share', { share_location: shareLocation, share_action: 'close' });
@@ -85,9 +92,9 @@ const ShareModal = ({ open, onClose, shareLocation }: ShareModalProps) => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
 
-  const emailBody = buildBody(SHARE_URL_EMAIL);
-  const smsBody = buildBody(SHARE_URL_SMS);
-  const whatsappBody = buildBody(SHARE_URL_WHATSAPP);
+  const emailBody = buildBody(partnerLink ?? SHARE_URL_EMAIL);
+  const smsBody = buildBody(partnerLink ?? SHARE_URL_SMS);
+  const whatsappBody = buildBody(partnerLink ?? SHARE_URL_WHATSAPP);
 
   const emailProviders = useMemo(
     () => [
@@ -330,7 +337,7 @@ const ShareModal = ({ open, onClose, shareLocation }: ShareModalProps) => {
           }}
         />
         <CopyLinkOption
-          url={SHARE_URL_COPY}
+          url={partnerLink ?? SHARE_URL_COPY}
           label={<FormattedMessage id="sharePopup.copyLink" defaultMessage="Copy Link" />}
           sublabel={<FormattedMessage id="sharePopup.copyLinkSublabel" defaultMessage="Copy link to clipboard" />}
           copiedLabel={<FormattedMessage id="sharePopup.copied" defaultMessage="Copied!" />}
