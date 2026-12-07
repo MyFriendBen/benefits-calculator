@@ -54,10 +54,34 @@ describe('useLanguagePreference', () => {
     expect(loadPage('es').result.current.locale).toBe('vi');
   });
 
-  it('ignores the language the screener used to save on every page load', () => {
-    localStorage.setItem('language', 'es');
+  describe('with a language the screener saved before picks were kept separately', () => {
+    it('keeps a language other than English as the pick, even on a partner page', () => {
+      localStorage.setItem('language', 'vi');
 
-    expect(loadPage('en-us').result.current.locale).toBe('en-us');
+      expect(loadPage('en-us').result.current.locale).toBe('vi');
+      expect(loadPage('es').result.current.locale).toBe('vi');
+    });
+
+    it('keeps Spanish', () => {
+      localStorage.setItem('language', 'es');
+
+      expect(loadPage('en-us').result.current.locale).toBe('es');
+    });
+
+    it("doesn't take English as a pick, so a partner page still opens in its language", () => {
+      localStorage.setItem('language', 'en-us');
+
+      expect(loadPage('es').result.current.locale).toBe('es');
+    });
+
+    it('gives way to a new pick', () => {
+      localStorage.setItem('language', 'es');
+      const { result } = loadPage('en-us');
+      act(() => result.current.selectLanguage('en-us'));
+
+      expect(result.current.locale).toBe('en-us');
+      expect(loadPage('es').result.current.locale).toBe('en-us');
+    });
   });
 
   it("keeps the current language when asked for one the page doesn't offer", () => {

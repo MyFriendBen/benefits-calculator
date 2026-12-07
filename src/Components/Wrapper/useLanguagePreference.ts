@@ -4,14 +4,25 @@ import { Language } from '../../Assets/languageOptions';
 // The language the person picked (step 1 or a header menu), saved in this browser. Only picks are saved, so a
 // partner page's default language doesn't follow the person to other pages.
 const SELECTED_LANGUAGE_KEY = 'selectedLanguage';
+// The screener used to save whatever language a page showed here. Only English (the usual default) and Spanish (a
+// partner default) were saved without a pick, so English isn't taken as a pick; anything else is, Spanish included.
+const OLD_LANGUAGE_KEY = 'language';
 
-export function getSelectedLanguage(): Language | null {
+function readStorage(key: string): string | null {
   try {
-    return localStorage.getItem(SELECTED_LANGUAGE_KEY) as Language | null;
+    return localStorage.getItem(key);
   } catch (e) {
     console.warn('localStorage unavailable (private browsing or quota exceeded):', e);
     return null;
   }
+}
+
+export function getSelectedLanguage(): Language | null {
+  const picked = readStorage(SELECTED_LANGUAGE_KEY);
+  if (picked !== null) return picked as Language;
+
+  const old = readStorage(OLD_LANGUAGE_KEY);
+  return old !== null && old !== 'en-us' ? (old as Language) : null;
 }
 
 function saveSelectedLanguage(language: Language): void {
