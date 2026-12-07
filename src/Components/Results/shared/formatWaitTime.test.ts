@@ -11,9 +11,15 @@ describe('formatWaitTime', () => {
     expect(formatWaitTime(5, 'en-us')).toBe('1 minute');
   });
 
-  it('phrases an hour or more in hours, rounded up', () => {
-    expect(formatWaitTime(3600, 'en-us')).toBe('1 hour');
-    expect(formatWaitTime(3601, 'en-us')).toBe('2 hours');
+  it('keeps a wait just past an hour in minutes', () => {
+    expect(formatWaitTime(3600, 'en-us')).toBe('60 minutes');
+    expect(formatWaitTime(3601, 'en-us')).toBe('61 minutes');
+    expect(formatWaitTime(89 * 60, 'en-us')).toBe('89 minutes');
+  });
+
+  it('phrases 90 minutes or more in hours, rounded up', () => {
+    expect(formatWaitTime(90 * 60, 'en-us')).toBe('2 hours');
+    expect(formatWaitTime(3 * 3600, 'en-us')).toBe('3 hours');
     expect(formatWaitTime(20 * 3600, 'en-us')).toBe('20 hours');
   });
 

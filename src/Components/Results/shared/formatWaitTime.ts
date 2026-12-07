@@ -10,7 +10,8 @@
  * (Haitian Creole, today), so the caller leaves the wait out rather than mix in
  * English.
  *
- * Rounded up: under an hour as minutes (at least one), then as hours.
+ * Rounded up: under 90 minutes as minutes (at least one), so a wait just past an
+ * hour doesn't read as two hours, then as hours.
  */
 export function formatWaitTime(seconds: number, locale: string): string | null {
   if (!Number.isFinite(seconds) || seconds < 0) {
@@ -26,6 +27,6 @@ export function formatWaitTime(seconds: number, locale: string): string | null {
   }
 
   const minutes = Math.max(1, Math.ceil(seconds / 60));
-  const [value, unit] = minutes < 60 ? [minutes, 'minute'] : [Math.ceil(minutes / 60), 'hour'];
+  const [value, unit] = minutes < 90 ? [minutes, 'minute'] : [Math.ceil(minutes / 60), 'hour'];
   return new Intl.NumberFormat(locale, { style: 'unit', unit, unitDisplay: 'long' }).format(value);
 }
