@@ -3,7 +3,7 @@ import { useIntl } from 'react-intl';
 import { useParams } from 'react-router-dom';
 import { postMessage } from '../../../apiCalls';
 import { HttpError } from '../../../Assets/httpError';
-import { formatRetryAfter } from './formatRetryAfter';
+import { formatWaitTime } from './formatWaitTime';
 
 type PostMessagePayload = Parameters<typeof postMessage>[0];
 
@@ -48,22 +48,18 @@ export function useSaveResultsSubmit<TData>({
       return genericError();
     }
     if (error.status === TOO_MANY_REQUESTS) {
-      const when = error.retryAfterSeconds === null ? null : formatRetryAfter(error.retryAfterSeconds, locale);
-      if (when === null) {
-        return formatMessage({
-          id: 'saveMyResults.rateLimitedLater',
-          defaultMessage:
-            "We can't send any more results right now. Please try again later, or go back and copy the link to your results.",
-        });
+      const limited = formatMessage({
+        id: 'saveMyResults.rateLimited',
+        defaultMessage:
+          "We can't send any more results right now. Please try again later, or go back and copy the link to your results.",
+      });
+      const wait = error.retryAfterSeconds === null ? null : formatWaitTime(error.retryAfterSeconds, locale);
+      if (wait === null) {
+        return limited;
       }
-      return formatMessage(
-        {
-          id: 'saveMyResults.rateLimited',
-          defaultMessage:
-            "We can't send any more results right now. Please try again {when}, or go back and copy the link to your results.",
-        },
-        { when },
-      );
+      // The duration stays outside the translated text: see formatWaitTime.
+      const waitLabel = formatMessage({ id: 'saveMyResults.rateLimitedWaitTime', defaultMessage: 'Wait time' });
+      return `${limited} ${waitLabel}: ${wait}`;
     }
     if (error.status === UNTEXTABLE_NUMBER) {
       return formatMessage({

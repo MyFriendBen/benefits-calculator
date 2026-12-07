@@ -405,7 +405,7 @@ describe('SaveMyResultsModal', () => {
 
       expect(
         await screen.findByText(
-          "We can't send any more results right now. Please try again in 45 minutes, or go back and copy the link to your results.",
+          "We can't send any more results right now. Please try again later, or go back and copy the link to your results. Wait time: 45 minutes",
         ),
       ).toBeInTheDocument();
       expect(screen.queryByText('Failed to send. Please try again.')).not.toBeInTheDocument();
@@ -416,10 +416,10 @@ describe('SaveMyResultsModal', () => {
       (postMessage as jest.Mock).mockRejectedValue(new HttpError(429, 'Too Many Requests', 5 * 3600 + 1));
       sendSms();
 
-      expect(await screen.findByText(/Please try again in 6 hours,/)).toBeInTheDocument();
+      expect(await screen.findByText(/Wait time: 6 hours$/)).toBeInTheDocument();
     });
 
-    it('says to try again later when the wait is unknown', async () => {
+    it('leaves out the wait time when it is unknown', async () => {
       (postMessage as jest.Mock).mockRejectedValue(new HttpError(429, 'Too Many Requests', null));
       sendSms();
 
@@ -435,7 +435,7 @@ describe('SaveMyResultsModal', () => {
       (postMessage as jest.Mock).mockRejectedValue(new HttpError(429, 'Too Many Requests', 60));
       sendEmail();
 
-      expect(await screen.findByText(/Please try again in 1 minute,/)).toBeInTheDocument();
+      expect(await screen.findByText(/Wait time: 1 minute$/)).toBeInTheDocument();
     });
 
     it('says a number that cannot receive texts, and points to email or the link', async () => {
