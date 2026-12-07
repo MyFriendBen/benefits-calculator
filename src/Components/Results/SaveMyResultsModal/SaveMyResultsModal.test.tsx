@@ -47,14 +47,17 @@ const continueFromLanguageStep = () => fireEvent.click(screen.getByRole('button'
 
 // The modal opens on the language step. Most tests here are about what comes
 // after it, so they advance past it by default rather than re-asserting it.
-const renderModal = (onClose = jest.fn(), { startOnLanguageStep = false, contextOverrides = {} } = {}) => {
+const renderModal = (
+  onClose = jest.fn(),
+  { startOnLanguageStep = false, contextOverrides = {}, intlLocale = 'en-us' } = {},
+) => {
   const result = render(
     <MemoryRouter initialEntries={['/results/test-uuid']}>
       <Routes>
         <Route
           path="/results/:uuid"
           element={
-            <IntlProvider locale="en-us">
+            <IntlProvider locale={intlLocale}>
               <Context.Provider value={{ ...mockContext, ...contextOverrides } as any}>
                 <SaveMyResultsModal onClose={onClose} />
               </Context.Provider>
@@ -410,6 +413,18 @@ describe('SaveMyResultsModal', () => {
       ).toBeInTheDocument();
       expect(screen.queryByText('Failed to send. Please try again.')).not.toBeInTheDocument();
       expect(screen.getByTestId('phone-input')).toBeInTheDocument();
+    });
+
+    it('phrases the wait in the language the page is read in', async () => {
+      // No Spanish messages are loaded here, so the sentence is the English default;
+      // the wait itself comes from Intl in the reading language.
+      (postMessage as jest.Mock).mockRejectedValue(new HttpError(429, 'Too Many Requests', 7200));
+      renderModal(jest.fn(), { intlLocale: 'es' });
+      fireEvent.click(screen.getByText('SMS'));
+      fireEvent.change(screen.getByTestId('phone-input'), { target: { value: '3031234567' } });
+      fireEvent.click(screen.getByText('Send Results'));
+
+      expect(await screen.findByText(/Wait time: 2 horas$/)).toBeInTheDocument();
     });
 
     it('rounds a long wait up to hours', async () => {
