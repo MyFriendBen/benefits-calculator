@@ -25,14 +25,19 @@ function saveSelectedLanguage(language: Language): void {
 
 /*
  * The page's language: the person's pick, else the page's default language (referrer_data defaultLanguage,
- * e.g. Spanish for Hispanic Federation), else English. pageDefault is undefined until the config loads.
+ * e.g. Spanish for Hispanic Federation), else English. A code the page doesn't offer is skipped, e.g. a pick
+ * made on another white label or a language since removed. languages is empty and pageDefault undefined until
+ * the config loads; until then the pick is used as-is.
  */
 export function useLanguagePreference(
   languages: Language[],
   pageDefault: string | undefined,
 ): { locale: Language; selectLanguage: (newLocale: string) => void } {
   const [picked, setPicked] = useState<Language | null>(getSelectedLanguage);
-  const locale = picked ?? (pageDefault as Language | undefined) ?? 'en-us';
+  const configLoaded = languages.length > 0;
+  const offered = (code: string | null | undefined): code is Language =>
+    !!code && (!configLoaded || languages.includes(code as Language));
+  const locale: Language = offered(picked) ? picked : offered(pageDefault) ? pageDefault : 'en-us';
 
   const selectLanguage = (newLocale: string): void => {
     // Not a language this page offers: keep the current one.

@@ -4,14 +4,17 @@ import { getSelectedLanguage, useLanguagePreference } from './useLanguagePrefere
 
 const LANGUAGES = ['en-us', 'es', 'vi'] as Language[];
 
-type PageProps = { pageDefault: string | undefined };
+type PageProps = { languages: Language[]; pageDefault: string | undefined };
 
-// A page load: pageDefault is undefined until the config loads, then the referrer's defaultLanguage.
-const loadPage = (pageDefault: string): RenderHookResult<ReturnType<typeof useLanguagePreference>, PageProps> => {
-  const hook = renderHook(({ pageDefault }: PageProps) => useLanguagePreference(LANGUAGES, pageDefault), {
-    initialProps: { pageDefault: undefined } as PageProps,
+// A page load: the config hasn't loaded (no languages, no pageDefault), then it loads.
+const loadPage = (
+  pageDefault: string,
+  languages: Language[] = LANGUAGES,
+): RenderHookResult<ReturnType<typeof useLanguagePreference>, PageProps> => {
+  const hook = renderHook(({ languages, pageDefault }: PageProps) => useLanguagePreference(languages, pageDefault), {
+    initialProps: { languages: [], pageDefault: undefined } as PageProps,
   });
-  hook.rerender({ pageDefault });
+  hook.rerender({ languages, pageDefault });
   return hook;
 };
 
@@ -65,6 +68,31 @@ describe('useLanguagePreference', () => {
     expect(getSelectedLanguage()).toBeNull();
   });
 
+  describe("with a code the page doesn't offer", () => {
+    it('falls back to English for a saved pick, keeping it for pages that offer it', () => {
+      localStorage.setItem('selectedLanguage', 'ur');
+
+      expect(loadPage('en-us').result.current.locale).toBe('en-us');
+      expect(getSelectedLanguage()).toBe('ur');
+    });
+
+    it("falls back to the partner's default language for a saved pick", () => {
+      localStorage.setItem('selectedLanguage', 'ur');
+
+      expect(loadPage('es').result.current.locale).toBe('es');
+    });
+
+    it('falls back to English for a partner default the page does not offer', () => {
+      expect(loadPage('ur').result.current.locale).toBe('en-us');
+    });
+
+    it('uses the saved pick on a page that offers it', () => {
+      localStorage.setItem('selectedLanguage', 'ur');
+
+      expect(loadPage('en-us', [...LANGUAGES, 'ur' as Language]).result.current.locale).toBe('ur');
+    });
+  });
+
   it('keeps a pick for the visit when the browser blocks storage', () => {
     jest.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
       throw new Error('blocked');
@@ -79,7 +107,7 @@ describe('useLanguagePreference', () => {
     expect(result.current.locale).toBe('vi');
 
     // The config changes to a partner page with a default language later in the same visit.
-    rerender({ pageDefault: 'es' });
+    rerender({ languages: LANGUAGES, pageDefault: 'es' });
     expect(result.current.locale).toBe('vi');
   });
 });
