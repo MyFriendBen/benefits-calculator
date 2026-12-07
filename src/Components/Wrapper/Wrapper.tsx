@@ -10,6 +10,7 @@ import useReferrer, { ReferrerData } from '../Referrer/referrerHook';
 import { useGetConfig } from '../Config/configHook';
 import { rightToLeftLanguages, Language } from '../../Assets/languageOptions';
 import { HtmlLangUpdater } from '../HtmlLangUpdater/HtmlLangUpdater';
+import { getSelectedLanguage, useLanguagePreference } from './useLanguagePreference';
 import { ALL_VALID_WHITE_LABELS, WhiteLabel } from '../../Types/WhiteLabel';
 
 const EMPTY_REFERRAL_OPTIONS: ReferralOptions = { generic: {}, partners: {} };
@@ -184,18 +185,8 @@ const Wrapper = (props: PropsWithChildren<{}>) => {
 
   let [translations, setTranslations] = useState<{ Language: { [key: string]: string } } | {}>({});
 
-  // Helper function to safely access localStorage
-  const getStoredLanguage = (): Language | null => {
-    try {
-      return localStorage.getItem('language') as Language;
-    } catch (e) {
-      console.warn('localStorage unavailable (private browsing or quota exceeded):', e);
-      return null;
-    }
-  };
-
   const initializeLocale = () => {
-    let defaultLanguage = getStoredLanguage();
+    let defaultLanguage = getSelectedLanguage();
 
     const userLanguage = navigator.language.toLowerCase() as Language;
 
@@ -219,7 +210,11 @@ const Wrapper = (props: PropsWithChildren<{}>) => {
   };
 
   const [theme, setTheme, styleOverride] = useStyle('default');
-  const [locale, setLocale] = useState<Language>(initializeLocale);
+  const { locale, selectLanguage } = useLanguagePreference(
+    initializeLocale,
+    languages,
+    referrerData ? getReferrer('defaultLanguage', 'en-us') : undefined,
+  );
   const [messages, setMessages] = useState({});
 
   useEffect(() => {
@@ -236,14 +231,6 @@ const Wrapper = (props: PropsWithChildren<{}>) => {
   }, [locale]);
 
   useEffect(() => {
-    // Safely persist language selection
-    try {
-      localStorage.setItem('language', locale);
-    } catch (e) {
-      console.warn('Failed to save language preference to localStorage:', e);
-      // Continue anyway - app will work, just won't persist preference
-    }
-
     if (!(locale in translations)) {
       setMessages({});
       return;
@@ -269,24 +256,6 @@ const Wrapper = (props: PropsWithChildren<{}>) => {
 
     document.documentElement.removeAttribute('dir');
   }, [locale]);
-
-  useEffect(() => {
-    if (!referrerData) return;
-    const defaultLanguage = getReferrer('defaultLanguage', 'en-us');
-
-    if (defaultLanguage !== 'en-us') {
-      setLocale(defaultLanguage as Language);
-    }
-  }, [referrerData]);
-
-  const selectLanguage = (newLocale: string) => {
-    if (languages.every((lang) => lang !== newLocale)) {
-      setLocale('en-us');
-      return;
-    }
-
-    setLocale(newLocale as Language);
-  };
 
   // Memoize context value to prevent unnecessary re-renders of all consumers
   const contextValue = useMemo(
