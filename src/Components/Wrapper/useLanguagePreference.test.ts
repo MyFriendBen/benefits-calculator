@@ -1,17 +1,16 @@
-import { act, renderHook } from '@testing-library/react';
+import { act, renderHook, RenderHookResult } from '@testing-library/react';
 import { Language } from '../../Assets/languageOptions';
-import { getSelectedLanguage, getStoredLanguage, useLanguagePreference } from './useLanguagePreference';
+import { getSelectedLanguage, useLanguagePreference } from './useLanguagePreference';
 
 const LANGUAGES = ['en-us', 'es', 'vi'] as Language[];
 
-// A page load: the starting language is the stored one, else English, as Wrapper's initializer gives it.
-// pageDefault is undefined until the config loads, then the referrer's defaultLanguage.
-const loadPage = (pageDefault: string) => {
-  const hook = renderHook(
-    ({ pageDefault }: { pageDefault: string | undefined }) =>
-      useLanguagePreference(() => getStoredLanguage() ?? ('en-us' as Language), LANGUAGES, pageDefault),
-    { initialProps: { pageDefault: undefined as string | undefined } },
-  );
+type PageProps = { pageDefault: string | undefined };
+
+// A page load: pageDefault is undefined until the config loads, then the referrer's defaultLanguage.
+const loadPage = (pageDefault: string): RenderHookResult<ReturnType<typeof useLanguagePreference>, PageProps> => {
+  const hook = renderHook(({ pageDefault }: PageProps) => useLanguagePreference(LANGUAGES, pageDefault), {
+    initialProps: { pageDefault: undefined } as PageProps,
+  });
   hook.rerender({ pageDefault });
   return hook;
 };
@@ -24,7 +23,7 @@ describe('useLanguagePreference', () => {
     const { result } = loadPage('es');
 
     expect(result.current.locale).toBe('es');
-    expect(getStoredLanguage()).toBeNull();
+    expect(getSelectedLanguage()).toBeNull();
   });
 
   it('opens the next page in English after a Spanish partner page', () => {
@@ -52,35 +51,18 @@ describe('useLanguagePreference', () => {
     expect(loadPage('es').result.current.locale).toBe('vi');
   });
 
-  describe('with a language the screener saved before picks were kept separately', () => {
-    it('still starts there, so a browser stuck on Spanish stays Spanish until someone picks', () => {
-      localStorage.setItem('language', 'es');
+  it('ignores the language the screener used to save on every page load', () => {
+    localStorage.setItem('language', 'es');
 
-      expect(loadPage('en-us').result.current.locale).toBe('es');
-    });
-
-    it("doesn't count it as a pick, so a returning visitor still gets the partner's language", () => {
-      localStorage.setItem('language', 'en-us');
-
-      expect(loadPage('es').result.current.locale).toBe('es');
-    });
-
-    it('replaces it when the person picks a language', () => {
-      localStorage.setItem('language', 'es');
-      const { result } = loadPage('en-us');
-      act(() => result.current.selectLanguage('en-us'));
-
-      expect(localStorage.getItem('language')).toBeNull();
-      expect(getStoredLanguage()).toBe('en-us');
-    });
+    expect(loadPage('en-us').result.current.locale).toBe('en-us');
   });
 
-  it("falls back to English for a language the page doesn't offer, without saving it", () => {
-    const { result } = loadPage('en-us');
+  it("keeps the current language when asked for one the page doesn't offer", () => {
+    const { result } = loadPage('es');
     act(() => result.current.selectLanguage('xx'));
 
-    expect(result.current.locale).toBe('en-us');
-    expect(getStoredLanguage()).toBeNull();
+    expect(result.current.locale).toBe('es');
+    expect(getSelectedLanguage()).toBeNull();
   });
 
   it('keeps a pick for the visit when the browser blocks storage', () => {

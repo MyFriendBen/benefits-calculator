@@ -10,7 +10,7 @@ import useReferrer, { ReferrerData } from '../Referrer/referrerHook';
 import { useGetConfig } from '../Config/configHook';
 import { rightToLeftLanguages, Language } from '../../Assets/languageOptions';
 import { HtmlLangUpdater } from '../HtmlLangUpdater/HtmlLangUpdater';
-import { getStoredLanguage, useLanguagePreference } from './useLanguagePreference';
+import { useLanguagePreference } from './useLanguagePreference';
 import { ALL_VALID_WHITE_LABELS, WhiteLabel } from '../../Types/WhiteLabel';
 
 const EMPTY_REFERRAL_OPTIONS: ReferralOptions = { generic: {}, partners: {} };
@@ -174,44 +174,10 @@ const Wrapper = (props: PropsWithChildren<{}>) => {
     setReferrer(formData.immutableReferrer);
   }, [formData.immutableReferrer]);
 
-  useEffect(() => {
-    if (!screenLoading && !translationsLoading && !configLoading) {
-      setPageIsLoading(false);
-      return;
-    }
-
-    setPageIsLoading(true);
-  }, [screenLoading, translationsLoading, configLoading]);
-
   let [translations, setTranslations] = useState<{ Language: { [key: string]: string } } | {}>({});
-
-  const initializeLocale = () => {
-    let defaultLanguage = getStoredLanguage();
-
-    const userLanguage = navigator.language.toLowerCase() as Language;
-
-    const verifyLanguage = (language: Language) => {
-      return Object.keys(languageOptions).some((lang) => language.slice(0, 2) === lang)
-        ? language.slice(0, 2)
-        : 'en-us';
-    };
-
-    defaultLanguage = defaultLanguage ? defaultLanguage : (verifyLanguage(userLanguage) as Language);
-
-    const pathname = window.location.pathname;
-
-    languages.forEach((lang: Language) => {
-      if (pathname.includes(`/${lang}/`)) {
-        defaultLanguage = lang;
-      }
-    });
-
-    return defaultLanguage;
-  };
 
   const [theme, setTheme, styleOverride] = useStyle('default');
   const { locale, selectLanguage } = useLanguagePreference(
-    initializeLocale,
     languages,
     referrerData ? getReferrer('defaultLanguage', 'en-us') : undefined,
   );
@@ -247,6 +213,17 @@ const Wrapper = (props: PropsWithChildren<{}>) => {
     // @ts-ignore
     setMessages(translations['en-us'] ?? {});
   }, [locale, translations]);
+
+  useEffect(() => {
+    // Also wait for the current language's translations: when the config switches the page to its default
+    // language, translationsLoading only turns on after that render, which would show the old language for a frame.
+    if (!screenLoading && !translationsLoading && !configLoading && locale in translations) {
+      setPageIsLoading(false);
+      return;
+    }
+
+    setPageIsLoading(true);
+  }, [screenLoading, translationsLoading, configLoading, locale, translations]);
 
   useEffect(() => {
     if (rightToLeftLanguages.includes(locale)) {

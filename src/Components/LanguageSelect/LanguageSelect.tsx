@@ -39,10 +39,9 @@ type LanguageSelectProps = {
  * The app locale, but guaranteed to be a key of the white label's
  * `language_options`.
  *
- * `Wrapper`'s locale is not guaranteed to be one: `initializeLocale` applies
- * `verifyLanguage` only to the `navigator.language` fallback and returns a
- * stored `localStorage` value as-is, so a code from an older config (`zh`,
- * which is now `zh-hans`) survives until the person picks a language.
+ * `Wrapper`'s locale is not guaranteed to be one: a saved pick is used as-is,
+ * so a code the config no longer offers survives until the person picks a
+ * language again.
  *
  * An out-of-range value makes MUI render the dropdown blank, and a user who
  * never opens it would submit that code. The API rejects anything outside

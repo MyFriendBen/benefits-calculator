@@ -304,8 +304,8 @@ describe('ChatbotProvider locale', () => {
   });
 
   it('falls back to en-us for a stored code this white label does not offer', async () => {
-    // Wrapper returns a localStorage language as-is, so a code from an older config
-    // ('zh', now 'zh-hans') can still be the app locale. The screen's own language code
+    // Wrapper uses a saved pick as-is, so a code this white label doesn't offer (a pick
+    // made on another white label, or one renamed since) can still be the app locale. The screen's own language code
     // has already fallen back by the time this runs, so sending the raw value would
     // break the "compare without a mapping" goal.
     renderChatbot([SNAP], 'zh');

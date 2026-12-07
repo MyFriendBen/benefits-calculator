@@ -92,8 +92,8 @@ describe('useSupportedLocale', () => {
   });
 
   it('replaces a stale code that is no longer a config key', () => {
-    // `zh` predates the rename to `zh-hans` and survives in localStorage, which
-    // Wrapper reads back without validating.
+    // Wrapper uses a saved pick without validating, so the locale can be a code
+    // the config no longer offers.
     renderSelect(<Probe />, { locale: 'zh' as any });
     expect(read()).toBe('en-us');
   });

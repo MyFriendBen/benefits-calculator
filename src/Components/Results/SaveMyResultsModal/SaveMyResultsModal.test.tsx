@@ -129,8 +129,8 @@ describe('SaveMyResultsModal', () => {
     });
 
     it('never sends a stale locale the white label no longer offers', async () => {
-      // A `zh` left in localStorage from before the rename to `zh-hans` is read
-      // back by Wrapper unvalidated. Submitting it would fail the API allowlist
+      // Wrapper uses a saved pick unvalidated, so the locale can be a code this
+      // white label doesn't offer. Submitting it would fail the API allowlist
       // and silently downgrade the email to English.
       (postMessage as jest.Mock).mockResolvedValue({});
       renderModal(jest.fn(), { contextOverrides: { locale: 'zh' } });

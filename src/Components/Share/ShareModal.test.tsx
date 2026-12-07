@@ -161,8 +161,8 @@ describe('ShareModal', () => {
   });
 
   it('shows a supported language when the app locale is a stale code', async () => {
-    // `zh` left in localStorage from before the rename to `zh-hans` is read back
-    // by Wrapper unvalidated; it would otherwise render the dropdown blank.
+    // Wrapper uses a saved pick unvalidated, so the locale can be a code this white
+    // label doesn't offer; it would otherwise render the dropdown blank.
     renderModal(true, jest.fn(), { locale: 'zh' });
     expect(screen.getByRole('button', { name: /English/ })).toBeInTheDocument();
     expect(getTranslations).not.toHaveBeenCalled();
