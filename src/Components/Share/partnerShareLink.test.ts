@@ -29,14 +29,12 @@ describe('partnerShareLink', () => {
     expect(partnerShareLink('https://screener.myfriendben.org/nc?utm_source=ccla', false)).toBeUndefined();
   });
 
-  it('rejects links that are empty, relative, not https or not a string', () => {
+  it('rejects links that are empty, relative or not https', () => {
     expect(partnerShareLink('', false)).toBeUndefined();
     expect(partnerShareLink('/cesn', false)).toBeUndefined();
     expect(partnerShareLink('/nc?referrer=ccla', false)).toBeUndefined();
     expect(partnerShareLink('http://screener.myfriendben.org/nc?referrer=ccla', false)).toBeUndefined();
     expect(partnerShareLink('javascript:alert(1)//?referrer=ccla', false)).toBeUndefined();
-    expect(partnerShareLink(undefined, false)).toBeUndefined();
-    expect(partnerShareLink(null, false)).toBeUndefined();
   });
 
   it('never applies on the energy calculator', () => {

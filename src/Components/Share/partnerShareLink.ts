@@ -1,12 +1,12 @@
 /*
  * A partner page shares the partner's own link (its referrer_data shareLink, e.g. ".../nc?referrer=ccla"),
  * so someone it is shared with lands on the partner's page and their screen counts for the partner, as the
- * custom partner headers' share button did. Only an absolute https link that names a
- * referrer counts: the white labels' plain default links (no referrer) and anything else keep the share
- * modal's own friend-referral links. The energy calculator always keeps those.
+ * custom partner headers' share button did. Only an absolute https link that names a referrer counts: the
+ * white labels' plain default links (no referrer) and anything else keep the share modal's own
+ * friend-referral links. The energy calculator always keeps those.
  */
-export function partnerShareLink(shareLink: unknown, isEnergyCalculator: boolean): string | undefined {
-  if (isEnergyCalculator || typeof shareLink !== 'string') return undefined;
+export function partnerShareLink(shareLink: string, isEnergyCalculator: boolean): string | undefined {
+  if (isEnergyCalculator) return undefined;
 
   let url: URL;
   try {
