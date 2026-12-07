@@ -131,6 +131,14 @@ describe('PartnerInfo', () => {
     expect(screen.getByText('Services found within search results may involve criteria.')).toBeInTheDocument();
   });
 
+  it('writes call and text numbers left to right, so a right-to-left page keeps their digit order', () => {
+    renderPartnerInfo({ partnerInfo: TWO_ONE_ONE_CO, footerPhone: '(866) 760-6489' });
+
+    for (const name of ['2-1-1', '(866) 760-6489', '898-211*']) {
+      expect(screen.getByRole('link', { name })).toHaveAttribute('dir', 'ltr');
+    }
+  });
+
   it('keeps {phone} as the footer call link even if a link is named phone', () => {
     const block = {
       type: 'text',

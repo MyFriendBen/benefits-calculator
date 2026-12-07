@@ -30,19 +30,20 @@ const ICONS: Record<HelpPanelItem['type'], ReactNode> = {
 
 type PartnerLinks = Record<string, PartnerLink>;
 
-// The element a link placeholder stands for. A call or text link shows its number as config writes it;
-// a web link shows its own text, in the page's language.
+// The element a link placeholder stands for. A call or text link shows its number as config writes it,
+// left to right even on a right-to-left page, so its digit groups keep their order; a web link shows its
+// own text, in the page's language.
 const linkElement = (link: PartnerLink, locale: string): ReactNode => {
   if ('tel' in link) {
     return (
-      <a href={telHref(link.tel)} className="partner-info-link">
+      <a href={telHref(link.tel)} dir="ltr" className="partner-info-link">
         {link.tel}
       </a>
     );
   }
   if ('sms' in link) {
     return (
-      <a href={smsHref(link.sms)} className="partner-info-link">
+      <a href={smsHref(link.sms)} dir="ltr" className="partner-info-link">
         {link.sms}
       </a>
     );
@@ -65,7 +66,7 @@ const PartnerText = ({ message, phone = '', links = {}, locale = 'en-us' }: Part
     values[name] = linkElement(link, locale);
   }
   values.phone = phone && (
-    <a href={telHref(phone)} className="partner-info-link">
+    <a href={telHref(phone)} dir="ltr" className="partner-info-link">
       {phone}
     </a>
   );
