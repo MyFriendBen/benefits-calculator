@@ -15,6 +15,7 @@ describe('formatWaitTime', () => {
     expect(formatWaitTime(3600, 'en-us')).toBe('60 minutes');
     expect(formatWaitTime(3601, 'en-us')).toBe('61 minutes');
     expect(formatWaitTime(89 * 60, 'en-us')).toBe('89 minutes');
+    expect(formatWaitTime(89 * 60 + 1, 'en-us')).toBe('90 minutes');
   });
 
   it('phrases 90 minutes or more in hours, rounded up', () => {

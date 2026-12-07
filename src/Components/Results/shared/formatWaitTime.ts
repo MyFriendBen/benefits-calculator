@@ -26,7 +26,8 @@ export function formatWaitTime(seconds: number, locale: string): string | null {
     return null;
   }
 
-  const minutes = Math.max(1, Math.ceil(seconds / 60));
-  const [value, unit] = minutes < 90 ? [minutes, 'minute'] : [Math.ceil(minutes / 60), 'hour'];
+  // The unit comes from the exact wait, so 89 minutes and 1 second stays in minutes.
+  const [value, unit] =
+    seconds < 90 * 60 ? [Math.max(1, Math.ceil(seconds / 60)), 'minute'] : [Math.ceil(seconds / 3600), 'hour'];
   return new Intl.NumberFormat(locale, { style: 'unit', unit, unitDisplay: 'long' }).format(value);
 }
