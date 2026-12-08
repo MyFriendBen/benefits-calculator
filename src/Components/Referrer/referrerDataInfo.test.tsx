@@ -11,6 +11,11 @@ describe('hasLogo', () => {
     expect(hasLogo('LANC_MFBLogo')).toBe(true);
   });
 
+  it('knows the 2-1-1 Colorado and NC 211 header logos', () => {
+    expect(hasLogo('CO211_MFBLogo')).toBe(true);
+    expect(hasLogo('NC211_MFBLogo')).toBe(true);
+  });
+
   it('rejects names the screener cannot render', () => {
     expect(hasLogo('Not_Registered_Yet')).toBe(false);
     expect(hasLogo('toString')).toBe(false);

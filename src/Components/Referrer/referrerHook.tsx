@@ -9,7 +9,8 @@ type ReferrerOptions<T> = {
 
 export type HeaderStyle = 'light' | 'dark';
 
-// Each limit is a CSS length; a limit left out isn't applied.
+// Each limit is a CSS length. A width limit left out falls back to the room the header leaves the logo;
+// a height limit left out isn't applied.
 export type LogoSize = {
   maxHeight?: string;
   maxWidth?: string;

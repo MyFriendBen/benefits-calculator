@@ -1,14 +1,28 @@
-/* A partner logo with its own size (logoSize in the partner page config). Limits it leaves out aren't
-   applied. StandardHeader sets the variables on .logo-container. */
+/* The logo never runs into the language picker and menu button: the bar keeps a gap between them, and
+   the logo narrows to the space they leave. Without this, a capped logo keeps its full width and
+   pushes against the controls on phone-width screens. A logo with a state name under it keeps today's
+   minimum width, since the name doesn't wrap and would spill over the controls instead. */
+#nav-container.standard-nav {
+  column-gap: 1rem;
+}
+
+.standard-nav .home-link:not(:has(.state-name)),
+.standard-nav .logo-container:not(:has(.state-name)) {
+  min-width: 0;
+}
+
+/* A partner logo with its own size (logoSize in the partner page config). StandardHeader sets the
+   variables on .logo-container. A width limit left out falls back to the width the bar leaves the logo,
+   so with space to spare it changes nothing; a height limit left out isn't applied. */
 .logo-sized {
   display: block;
   max-height: var(--logo-max-height, none);
-  max-width: var(--logo-max-width, none);
+  max-width: min(var(--logo-max-width, 100%), 100%);
 }
 
 @media (max-width: 767px) {
   .logo-sized {
-    max-width: var(--logo-mobile-max-width, var(--logo-max-width, none));
+    max-width: min(var(--logo-mobile-max-width, var(--logo-max-width, 100%)), 100%);
   }
 }
 
@@ -23,7 +37,7 @@
   color: #ffffff;
   font-family: var(--font-body);
   font-size: 0.75rem;
-  font-weight: 600;
+  font-weight: 700;
   text-decoration: none;
   text-transform: uppercase;
   white-space: nowrap;

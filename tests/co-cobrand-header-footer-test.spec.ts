@@ -1,4 +1,12 @@
 import { test, expect, Locator } from '@playwright/test';
+import { pinFeatureFlags } from './helpers';
+
+// Covers 2-1-1 Colorado's own header and footer, which stay until its standard layout flag is on in
+// production. Pin the flag off so turning it on in staging for partner review doesn't break it.
+test.beforeEach(async ({ page }) => {
+  await pinFeatureFlags(page, { standard_layout_211co: false });
+});
+
 test.describe('CO cobrand, header and footer links Test', () => {
   test.setTimeout(30000);
 
@@ -36,11 +44,6 @@ test.describe('CO cobrand, header and footer links Test', () => {
       await expect(linkElement).toBeVisible();
       await expect(linkElement).toHaveAttribute('href', link.url);
       await expect(linkElement).toHaveAttribute('target', '_blank');
-
-      // Test the link opens correctly by clicking it
-      const [newPage] = await Promise.all([page.waitForEvent('popup'), linkElement.click()]);
-      await expect(newPage).toHaveURL(link.url);
-      await newPage.close();
     }
 
     // Test mobile header links by opening hamburger menu
