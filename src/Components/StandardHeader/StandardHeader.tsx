@@ -119,7 +119,7 @@ const StandardHeader = () => {
   return (
     <nav>
       <Paper className={containerClass} square={true} elevation={0}>
-        <AppBar id="nav-container" position="sticky" elevation={0}>
+        <AppBar id="nav-container" className="standard-nav" position="sticky" elevation={0}>
           <a href={homeUrl} className="home-link" onClick={() => track('screener_logo_click', { location: 'header' })}>
             <div className="logo-container" style={logoSizeStyle(logoSize)}>
               {logo}
