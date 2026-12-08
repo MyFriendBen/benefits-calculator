@@ -114,4 +114,17 @@
   .partner-info-item {
     flex-basis: auto;
   }
+
+  /* A link row can wrap on phones, which would start the next line with a divider and an indent. Stack
+     the links instead, one per line, with no divider. */
+  .partner-info-blocks > .partner-info-block-link {
+    display: block;
+    width: fit-content;
+  }
+
+  .partner-info-block-link + .partner-info-block-link {
+    border-inline-start: none;
+    margin-inline-start: 0;
+    padding-inline-start: 0;
+  }
 }
