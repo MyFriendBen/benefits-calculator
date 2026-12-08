@@ -71,10 +71,11 @@
   text-decoration-thickness: 2px;
 }
 
+/* `start` aligns left, and right on right-to-left pages. The help panel heading stays centered. */
 .partner-info-blocks {
   padding-top: 1rem;
   padding-bottom: 1rem;
-  text-align: center;
+  text-align: start;
 }
 
 .partner-info .partner-info-block {
@@ -88,10 +89,11 @@
   margin: 0 0 1rem;
 }
 
+/* Inline-start, so the divider stays between the links on right-to-left pages. */
 .partner-info-block-link + .partner-info-block-link {
-  border-left: 1px solid #505050;
-  margin-left: 0.75rem;
-  padding-left: 0.75rem;
+  border-inline-start: 1px solid #505050;
+  margin-inline-start: 0.75rem;
+  padding-inline-start: 0.75rem;
 }
 
 .partner-info-image {
@@ -111,5 +113,18 @@
 
   .partner-info-item {
     flex-basis: auto;
+  }
+
+  /* A link row can wrap on phones, which would start the next line with a divider and an indent. Stack
+     the links instead, one per line, with no divider. */
+  .partner-info-blocks > .partner-info-block-link {
+    display: block;
+    width: fit-content;
+  }
+
+  .partner-info-block-link + .partner-info-block-link {
+    border-inline-start: none;
+    margin-inline-start: 0;
+    padding-inline-start: 0;
   }
 }
