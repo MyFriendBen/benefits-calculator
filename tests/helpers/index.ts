@@ -12,6 +12,7 @@ export * from './selectors';
 export * from './assertions';
 export * from './results';
 export * from './navigation-menu';
+export * from './feature-flags';
 
 // Utility constants and test data
 export * from './utils/constants';

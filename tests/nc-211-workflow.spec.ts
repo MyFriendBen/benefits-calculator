@@ -15,6 +15,7 @@ import {
   testCompleteResultsNavigation,
   testNC211NavigationMenu,
   verifyResultsPageContent,
+  pinFeatureFlags,
 } from './helpers';
 import { URL_PATTERNS, REFERRERS } from './helpers/utils/constants';
 
@@ -27,6 +28,12 @@ import { URL_PATTERNS, REFERRERS } from './helpers/utils/constants';
  * 3. Results page validation and functionality
  * 4. Results navigation testing (More Info, Near-term/Long-term tabs)
  */
+
+// These tests cover NC 211's own header and footer, which stay until its standard layout flag is on in
+// production. Pin the flag off so turning it on in staging for partner review doesn't break them.
+test.beforeEach(async ({ page }) => {
+  await pinFeatureFlags(page, { standard_layout_211nc: false });
+});
 
 test.describe('NC 211 Comprehensive Workflow', () => {
   test.setTimeout(TEST_TIMEOUTS.END_TO_END);
