@@ -31,6 +31,7 @@ export const ICON_NAME_MAP: Record<string, string> = {
   lightning: 'zap',
   managing_housing: 'house',
   medical_expenses_and_debt: 'heart-plus',
+  reentry_resources: 'door-open',
   savings: 'piggy-bank',
   talk: 'message-circle',
   tax_credit: 'banknote',

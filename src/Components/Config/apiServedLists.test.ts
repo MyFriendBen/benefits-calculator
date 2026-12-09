@@ -63,6 +63,7 @@ const API_ICONS = [
   'None',
   'Pregnant',
   'PrivateInsurance',
+  'Reentry_resources',
   'Savings',
   'Student',
   'Support',
