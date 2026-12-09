@@ -20,7 +20,6 @@ export function useEnergyFormData(
         gasProviderName: '',
         electricityIsDisconnected: false,
         hasPastDueEnergyBills: false,
-        hasOldCar: false,
         needsHvac: false,
         needsStove: false,
         needsWaterHeater: false,
