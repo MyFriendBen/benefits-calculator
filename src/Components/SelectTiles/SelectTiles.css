@@ -150,15 +150,6 @@
   stroke: var(--icon-color) !important;
 }
 
-.option-card-lucide-icon.car-icon-scaled {
-  transform: scale(1.4);
-}
-
-.option-card-lucide-icon.car-icon-scaled path,
-.option-card-lucide-icon.car-icon-scaled circle {
-  stroke-width: 1.07;
-}
-
 .option-card-lucide-icon.shower-icon-scaled {
   transform: scale(1.3);
 }

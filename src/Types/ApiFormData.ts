@@ -43,7 +43,6 @@ export type ApiEnergyCalculatorFormData = {
   gas_provider_name: string;
   electricity_is_disconnected: boolean;
   has_past_due_energy_bills: boolean;
-  has_old_car: boolean;
   needs_water_heater: boolean;
   needs_hvac: boolean;
   needs_stove: boolean;

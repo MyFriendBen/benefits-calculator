@@ -42,22 +42,12 @@ const Utilities = () => {
         />
       ),
     },
-    hasOldCar: {
-      icon: <Icon name="car" className="option-card-lucide-icon car-icon-scaled" />,
-      text: (
-        <FormattedMessage
-          id="utilityStatusOptions.oldCar"
-          defaultMessage="You have a gas or diesel-powered vehicle that is 12+ years old or has failed an emissions test."
-        />
-      ),
-    },
   };
 
   const formSchema = z.object({
     energyCalculator: z.object({
       electricityIsDisconnected: z.boolean(),
       hasPastDueEnergyBills: z.boolean(),
-      hasOldCar: z.boolean(),
     }),
   });
 
@@ -69,7 +59,6 @@ const Utilities = () => {
       energyCalculator: {
         electricityIsDisconnected: formData.energyCalculator?.electricityIsDisconnected ?? false,
         hasPastDueEnergyBills: formData.energyCalculator?.hasPastDueEnergyBills ?? false,
-        hasOldCar: formData.energyCalculator?.hasOldCar ?? false,
       },
     },
     questionName: 'energyCalculatorUtilityStatus',
@@ -118,7 +107,6 @@ const Utilities = () => {
             watch('energyCalculator') || {
               electricityIsDisconnected: false,
               hasPastDueEnergyBills: false,
-              hasOldCar: false,
             }
           }
           onChange={(newValues) => {
@@ -126,7 +114,6 @@ const Utilities = () => {
             const typedValues = {
               electricityIsDisconnected: newValues.electricityIsDisconnected || false,
               hasPastDueEnergyBills: newValues.hasPastDueEnergyBills || false,
-              hasOldCar: newValues.hasOldCar || false,
             };
             setValue('energyCalculator', typedValues, { shouldValidate: true, shouldDirty: true });
           }}

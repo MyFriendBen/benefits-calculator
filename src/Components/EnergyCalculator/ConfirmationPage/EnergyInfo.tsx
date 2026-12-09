@@ -73,16 +73,6 @@ export default function EnergyCalculatorEnergyInfo() {
           />
         ),
       },
-      {
-        key: 'oldCar',
-        selected: energyCalculator?.hasOldCar,
-        text: (
-          <FormattedMessage
-            id="energyCalculator.confirmation.hasOldCar"
-            defaultMessage="You have a gas or diesel-powered vehicle that is 12+ years old or has failed an emissions test"
-          />
-        ),
-      },
     ].filter((status) => status.selected);
 
     if (statuses.length === 0) {

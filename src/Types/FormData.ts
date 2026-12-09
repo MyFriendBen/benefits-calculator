@@ -27,7 +27,6 @@ export type EnergyCalculatorFormData = {
   gasProviderName: string;
   electricityIsDisconnected: boolean;
   hasPastDueEnergyBills: boolean;
-  hasOldCar: boolean;
   needsWaterHeater: boolean;
   needsHvac: boolean;
   needsStove: boolean;
