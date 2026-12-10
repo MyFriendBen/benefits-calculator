@@ -1,0 +1,124 @@
+name: AWS Deploy
+
+# Tests, builds and publishes the screener to one AWS environment (S3 + CloudFront).
+# Called by aws-deploy-staging.yml and aws-deploy-production.yml, which only decide when.
+#
+# This runs next to the Heroku deploy workflows and shares nothing with them: a
+# failure here never blocks a Heroku deploy, and the other way round.
+#
+# The upload logic is in MyFriendBen/gh-actions (the same script the infra repo runs
+# by hand). The AWS side (roles, variables, the GitHub environment) and the build-time
+# settings below are set up from the infra repo: see its README, "GitHub Application
+# Deploy Integration".
+
+on:
+  workflow_call:
+    inputs:
+      environment:
+        description: GitHub environment to deploy to (aws-staging or aws-production).
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Run Tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup Node.js and dependencies
+        uses: ./.github/actions/setup-node-dependencies
+
+      - name: Run unit tests
+        run: npm test -- --coverage --watchAll=false --passWithNoTests
+
+  lint:
+    name: Check Formatting
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup Node.js and dependencies
+        uses: ./.github/actions/setup-node-dependencies
+
+      - name: Run linters
+        uses: wearerequired/lint-action@v3.0.2
+        with:
+          eslint: true
+          prettier: true
+
+  deploy:
+    name: Deploy Frontend to AWS (${{ inputs.environment }})
+    needs: [test, lint]
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: ${{ inputs.environment }}
+    # One deploy per environment at a time; a newer one waits for the running one.
+    concurrency:
+      group: aws-deploy-${{ inputs.environment }}
+      cancel-in-progress: false
+    permissions:
+      id-token: write # to request the OIDC token the AWS role trusts
+      contents: read
+
+    # Build-time settings, compiled into the JavaScript. They come from the GitHub
+    # environment, so each environment gets its own build. The keys are stored as
+    # secrets only to keep them out of logs; anything compiled in is public.
+    env:
+      REACT_APP_DOMAIN_URL: ${{ vars.REACT_APP_DOMAIN_URL }}
+      REACT_APP_GOOGLE_ANALYTICS_ID: ${{ vars.REACT_APP_GOOGLE_ANALYTICS_ID }}
+      REACT_APP_API_KEY: ${{ secrets.REACT_APP_API_KEY }}
+      REACT_APP_MUI_LICENSE_KEY: ${{ secrets.REACT_APP_MUI_LICENSE_KEY }}
+      REACT_APP_ENERGY_CALCULATOR_REWIRING_AMERICA_API_KEY: ${{ secrets.REACT_APP_ENERGY_CALCULATOR_REWIRING_AMERICA_API_KEY }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      # A missing setting still builds, into a site that cannot reach the API or
+      # shows license warnings. Stop here instead of publishing that.
+      - name: Require the build-time settings
+        run: |
+          missing=()
+          for name in REACT_APP_DOMAIN_URL REACT_APP_GOOGLE_ANALYTICS_ID REACT_APP_API_KEY \
+            REACT_APP_MUI_LICENSE_KEY REACT_APP_ENERGY_CALCULATOR_REWIRING_AMERICA_API_KEY; do
+            [ -n "${!name}" ] || missing+=("$name")
+          done
+          if [ ${#missing[@]} -gt 0 ]; then
+            echo "::error::Not set on the ${{ inputs.environment }} environment: ${missing[*]}. See the infra README, 'Build-time settings and secrets'."
+            exit 1
+          fi
+
+      - name: Setup Node.js and dependencies
+        uses: ./.github/actions/setup-node-dependencies
+
+      - name: Build
+        run: npm run build
+        env:
+          # As on Heroku (no CI var): hard errors fail the build, the existing
+          # lint warnings don't.
+          CI: false
+
+      - name: Sign in to AWS
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+
+      - name: Publish to S3 and CloudFront
+        uses: MyFriendBen/gh-actions/aws-static-site-deploy@main
+        with:
+          deploy-config: ${{ vars.AWS_DEPLOY_CONFIG }}
+          site: screener
+          build-dir: build
+          immutable-dir: static
