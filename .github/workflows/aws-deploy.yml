@@ -90,7 +90,8 @@ jobs:
       - name: Require the build-time settings
         run: |
           missing=()
-          for name in REACT_APP_DOMAIN_URL REACT_APP_GOOGLE_ANALYTICS_ID REACT_APP_API_KEY \
+          # REACT_APP_GOOGLE_ANALYTICS_ID is optional: staging has none.
+          for name in REACT_APP_DOMAIN_URL REACT_APP_API_KEY \
             REACT_APP_MUI_LICENSE_KEY REACT_APP_ENERGY_CALCULATOR_REWIRING_AMERICA_API_KEY; do
             [ -n "${!name}" ] || missing+=("$name")
           done
