@@ -75,6 +75,10 @@ jobs:
     env:
       REACT_APP_DOMAIN_URL: ${{ vars.REACT_APP_DOMAIN_URL }}
       REACT_APP_GOOGLE_ANALYTICS_ID: ${{ vars.REACT_APP_GOOGLE_ANALYTICS_ID }}
+      REACT_APP_STATE: ${{ vars.REACT_APP_STATE }}
+      # Not compiled in: tells react-scripts to skip its ESLint plugin, as the
+      # production Heroku app does.
+      DISABLE_ESLINT_PLUGIN: ${{ vars.DISABLE_ESLINT_PLUGIN }}
       REACT_APP_API_KEY: ${{ secrets.REACT_APP_API_KEY }}
       REACT_APP_MUI_LICENSE_KEY: ${{ secrets.REACT_APP_MUI_LICENSE_KEY }}
       REACT_APP_ENERGY_CALCULATOR_REWIRING_AMERICA_API_KEY: ${{ secrets.REACT_APP_ENERGY_CALCULATOR_REWIRING_AMERICA_API_KEY }}
