@@ -111,7 +111,7 @@ const HouseholdSize = () => {
               {' — '}
               <OverrideableTranslation
                 id="questions.householdSize-helpText-spouse-description"
-                defaultMessage="Include them even if you file taxes separately or live apart."
+                defaultMessage="List your spouse if you live together OR if you will file taxes together in the current tax year."
               />
             </li>
             <li>
