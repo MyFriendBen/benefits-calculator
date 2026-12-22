@@ -23,6 +23,42 @@ describe('HttpError.fromResponse', () => {
   });
 });
 
+describe('HttpError.fromResponseWithCode', () => {
+  const withBody = (status: number, json: () => Promise<unknown>, retryAfter: string | null = null) =>
+    ({
+      status,
+      statusText: 'Too Many Requests',
+      headers: { get: (name: string) => (name.toLowerCase() === 'retry-after' ? retryAfter : null) },
+      json,
+    } as unknown as Response);
+
+  it("reads the body's code alongside the status and wait", async () => {
+    const error = await HttpError.fromResponseWithCode(withBody(429, async () => ({ code: 'onramp_throttled' }), '60'));
+
+    expect(error).toBeInstanceOf(HttpError);
+    expect(error.status).toBe(429);
+    expect(error.retryAfterSeconds).toBe(60);
+    expect(error.code).toBe('onramp_throttled');
+  });
+
+  it.each([
+    ['a body that is not JSON', async () => Promise.reject(new SyntaxError('Unexpected token <'))],
+    ['a list body', async () => ['Expected a JSON object.']],
+    ['a body without a code', async () => ({ detail: 'Not found.' })],
+    ['a code that is not a string', async () => ({ code: 7 })],
+    ['a null body', async () => null],
+  ])('has no code for %s', async (_, json) => {
+    const error = await HttpError.fromResponseWithCode(withBody(400, json));
+
+    expect(error.status).toBe(400);
+    expect(error.code).toBeNull();
+  });
+
+  it('has no code from the plain constructor', () => {
+    expect(HttpError.fromResponse(response(500, 'Internal Server Error', null)).code).toBeNull();
+  });
+});
+
 describe('parseRetryAfter', () => {
   it('reads whole seconds', () => {
     expect(parseRetryAfter('0')).toBe(0);

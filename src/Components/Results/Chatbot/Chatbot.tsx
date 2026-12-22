@@ -14,6 +14,7 @@ import ChatIcon from '@mui/icons-material/Chat';
 import KeyboardArrowUpIcon from '@mui/icons-material/KeyboardArrowUp';
 import CloseIcon from '@mui/icons-material/Close';
 import SendIcon from '@mui/icons-material/Send';
+import SmsIcon from '@mui/icons-material/Sms';
 import ThumbUpOffAltIcon from '@mui/icons-material/ThumbUpOffAlt';
 import ThumbUpAltIcon from '@mui/icons-material/ThumbUpAlt';
 import ThumbDownOffAltIcon from '@mui/icons-material/ThumbDownOffAlt';
@@ -29,11 +30,15 @@ import {
   AssistantApiMessage,
   AssistantRating,
   AssistantRatingReason,
+  AssistantSiblingActivity,
   AssistantVisibleProgram,
 } from '../../../apiCalls';
 import { useTrackEvent } from '../../../Assets/analytics';
+import { useFeatureFlag } from '../../Config/configHook';
 import { useSupportedLocale } from '../../LanguageSelect/LanguageSelect';
 import { ChatbotErrorBoundary } from './ChatbotErrorBoundary';
+import { BenjiSmsOnramp, BenjiSmsOnrampContext } from './benjiSmsOnrampContext';
+import TextWithBenjiModal from './TextWithBenjiModal';
 import './Chatbot.css';
 
 type Message = {
@@ -73,6 +78,13 @@ function toWidgetMessage(m: AssistantApiMessage): Message {
     rating: m.rating ?? null,
     reason: m.rating_reason ?? null,
   };
+}
+
+// Whether the person has texted Benji about this screen. `user_message_count`, not
+// `message_count`: the note is about their texts, and an on-ramp invitation nobody
+// answered is Benji's message alone.
+function hasTextedBenji(activity: AssistantSiblingActivity | null | undefined): boolean {
+  return activity?.channel === 'sms' && activity.user_message_count > 0;
 }
 
 function newClientMessageId(): string {
@@ -394,6 +406,16 @@ export function ChatbotProvider({ visiblePrograms, greetingTotal, children }: Pr
   // reads it: ai-service stores it on the conversation and never puts it in the prompt.
   const locale = useSupportedLocale();
   const track = useTrackEvent();
+  // Benji by text (MFB-3060). This provider only mounts with `benbot` on, so this is
+  // the second of the two flags; with it off nothing about texting shows anywhere.
+  const benjiSmsEnabled = useFeatureFlag('benji_sms');
+  const [textWithBenjiOpen, setTextWithBenjiOpen] = useState(false);
+  // Read from the start and history responses' `sibling_activity`.
+  const [textedBenji, setTextedBenji] = useState(false);
+  const benjiSmsOnramp = useMemo<BenjiSmsOnramp | null>(
+    () => (benjiSmsEnabled ? { visiblePrograms } : null),
+    [benjiSmsEnabled, visiblePrograms],
+  );
 
   // Render crashes caught by ChatbotErrorBoundary (MFB-2222). There is no error
   // reporting service on the frontend, so `screener_benbot_crashed` is the only way one
@@ -598,7 +620,11 @@ export function ChatbotProvider({ visiblePrograms, greetingTotal, children }: Pr
     historyRequestedRef.current = true;
     getAssistantHistory(uuid)
       .then((conversation) => {
-        if (!conversation || conversation.messages.length === 0) return;
+        if (!conversation) return;
+        // Before the empty check: a person who only ever texted has SMS turns and an
+        // empty web transcript.
+        setTextedBenji(hasTextedBenji(conversation.sibling_activity));
+        if (conversation.messages.length === 0) return;
         // Rating only — NOT conversationIdRef, for the reason in (1) above and at the
         // ref's own declaration.
         ratingConversationIdRef.current = conversation.conversation_id;
@@ -646,6 +672,7 @@ export function ChatbotProvider({ visiblePrograms, greetingTotal, children }: Pr
         .then((res) => {
           conversationIdRef.current = res.conversation_id;
           ratingConversationIdRef.current = res.conversation_id;
+          setTextedBenji(hasTextedBenji(res.sibling_activity));
           applyServerMessages(res.messages);
           return res.conversation_id;
         })
@@ -877,9 +904,14 @@ export function ChatbotProvider({ visiblePrograms, greetingTotal, children }: Pr
     setPanel('full');
   }, []);
 
+  const handleTextWithBenji = useCallback(() => {
+    track('screener_results_save', { save_channel: 'benji_sms', save_action: 'open' });
+    setTextWithBenjiOpen(true);
+  }, [track]);
+
   return (
     <ChatbotContext.Provider value={{ openWithMessage }}>
-      {children}
+      <BenjiSmsOnrampContext.Provider value={benjiSmsOnramp}>{children}</BenjiSmsOnrampContext.Provider>
       {/* Around the widget only, never {children}: those are the results page itself, and
           a page error caught here would be blamed on Benji and still blank the page. */}
       <ChatbotErrorBoundary fallback={null} onError={handleWidgetCrash}>
@@ -929,6 +961,13 @@ export function ChatbotProvider({ visiblePrograms, greetingTotal, children }: Pr
                   id="chatbot.privacyNotice"
                   defaultMessage="Benji is an AI assistant. Please do not include your SSN, immigration status, account numbers, or medical details in this chat."
                 />
+              </div>
+            )}
+            {/* The web chat and the texts share what was said (ai-service gives each the
+                other's turns), so someone who texted Benji is told it can see those. */}
+            {panel === 'full' && benjiSmsEnabled && textedBenji && (
+              <div className="chatbot-disclaimer chatbot-sms-note" role="note">
+                <FormattedMessage id="chatbot.smsNote" defaultMessage="Benji can see your text messages with it too." />
               </div>
             )}
             <div
@@ -1081,6 +1120,14 @@ export function ChatbotProvider({ visiblePrograms, greetingTotal, children }: Pr
                 <SendIcon fontSize="small" />
               </button>
             </div>
+            {panel === 'full' && benjiSmsEnabled && (
+              <div className="chatbot-text-benji">
+                <button type="button" className="chatbot-text-benji-btn" onClick={handleTextWithBenji}>
+                  <SmsIcon fontSize="small" aria-hidden="true" />
+                  <FormattedMessage id="chatbot.textWithBenji" defaultMessage="Text with Benji" />
+                </button>
+              </div>
+            )}
           </div>
         ) : (
           <button
@@ -1091,6 +1138,9 @@ export function ChatbotProvider({ visiblePrograms, greetingTotal, children }: Pr
           >
             <ChatIcon />
           </button>
+        )}
+        {textWithBenjiOpen && benjiSmsEnabled && (
+          <TextWithBenjiModal visiblePrograms={visiblePrograms} onClose={() => setTextWithBenjiOpen(false)} />
         )}
       </ChatbotErrorBoundary>
     </ChatbotContext.Provider>

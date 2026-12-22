@@ -4,6 +4,7 @@ import type { ReactNode } from 'react';
 import { IntlProvider } from 'react-intl';
 import { MemoryRouter, Route, Routes, useNavigate } from 'react-router-dom';
 import { ChatbotProvider } from './Chatbot';
+import { useBenjiSmsOnramp } from './benjiSmsOnrampContext';
 import { Context } from '../../Wrapper/Wrapper';
 import type { WrapperContext } from '../../../Types/WrapperContext';
 import {
@@ -77,6 +78,26 @@ jest.mock('@mui/icons-material/Chat', () => {
     },
   };
 });
+
+// The real modal is covered in SaveMyResultsModal/BenjiSmsOnramp.test.tsx. Here only
+// whether the widget opens it, and with what.
+jest.mock('./TextWithBenjiModal', () => ({
+  __esModule: true,
+  default: ({
+    visiblePrograms,
+    onClose,
+  }: {
+    visiblePrograms?: { name_abbreviated: string }[];
+    onClose: () => void;
+  }) => (
+    <div role="dialog" aria-label="Text with Benji form">
+      <span>{(visiblePrograms ?? []).map((p) => p.name_abbreviated).join(',')}</span>
+      <button type="button" onClick={onClose}>
+        Close the form
+      </button>
+    </div>
+  ),
+}));
 
 const mockStart = startAssistantConversation as jest.MockedFunction<typeof startAssistantConversation>;
 const mockHistory = getAssistantHistory as jest.MockedFunction<typeof getAssistantHistory>;
@@ -1574,5 +1595,138 @@ describe('render crash containment (MFB-2222)', () => {
     expect(screen.getAllByRole('button', { name: /this reply was not helpful/i })).toHaveLength(2);
     const crashes = mockTrack.mock.calls.filter(([name]) => name === 'screener_benbot_crashed');
     expect(crashes).toEqual([['screener_benbot_crashed', { scope: 'message' }]]);
+  });
+});
+
+describe('Benji by text (MFB-3060)', () => {
+  const OnrampProbe = () => {
+    const onramp = useBenjiSmsOnramp();
+    return <p>{onramp === null ? 'onramp: off' : `onramp: ${(onramp.visiblePrograms ?? []).length} programs`}</p>;
+  };
+
+  const renderWithFlags = (featureFlags: Record<string, boolean>, visiblePrograms = [SNAP, MEDICAID]) =>
+    render(
+      <Context.Provider
+        value={
+          {
+            locale: 'en-us',
+            config: { language_options: LANGUAGE_OPTIONS, _feature_flags: featureFlags },
+          } as unknown as WrapperContext
+        }
+      >
+        <IntlProvider locale="en" defaultLocale="en">
+          <MemoryRouter initialEntries={[`/co/${SCREEN_UUID}/results/benefits`]}>
+            <Routes>
+              <Route
+                path="/:whiteLabel/:uuid/results/benefits"
+                element={
+                  <ChatbotProvider visiblePrograms={visiblePrograms} greetingTotal={sumValues(visiblePrograms)}>
+                    <OnrampProbe />
+                  </ChatbotProvider>
+                }
+              />
+            </Routes>
+          </MemoryRouter>
+        </IntlProvider>
+      </Context.Provider>,
+    );
+
+  const openWidget = () => userEvent.click(screen.getByRole('button', { name: /open benji assistant chat/i }));
+
+  const conversationWith = (siblingActivity: unknown) => ({
+    conversation_id: 'conv-1',
+    screen_uuid: SCREEN_UUID,
+    status: 'active',
+    mode: 'live',
+    prompt_version: 'v3',
+    messages: [],
+    sibling_activity: siblingActivity as never,
+  });
+
+  const SMS_TURNS = {
+    channel: 'sms',
+    status: 'active',
+    message_count: 4,
+    user_message_count: 2,
+    last_message_at: '2026-12-20T10:00:00Z',
+  };
+
+  const SMS_NOTE = 'Benji can see your text messages with it too.';
+
+  it('offers "Text with Benji" in the open widget when benji_sms is on', async () => {
+    renderWithFlags({ benji_sms: true });
+    await openWidget();
+
+    expect(screen.getByRole('button', { name: 'Text with Benji' })).toBeInTheDocument();
+  });
+
+  it('offers nothing about texting when benji_sms is off', async () => {
+    renderWithFlags({});
+    await openWidget();
+
+    expect(screen.queryByRole('button', { name: 'Text with Benji' })).not.toBeInTheDocument();
+    expect(screen.getByText('onramp: off')).toBeInTheDocument();
+  });
+
+  it('gives Save My Results the on-ramp, with the page context, only when benji_sms is on', () => {
+    renderWithFlags({ benji_sms: true });
+
+    expect(screen.getByText('onramp: 2 programs')).toBeInTheDocument();
+  });
+
+  it('opens the form with the page context, tracks it, and closes it', async () => {
+    renderWithFlags({ benji_sms: true });
+    await openWidget();
+    await userEvent.click(screen.getByRole('button', { name: 'Text with Benji' }));
+
+    const form = screen.getByRole('dialog', { name: 'Text with Benji form' });
+    expect(form).toHaveTextContent('co_snap,co_medicaid');
+    expect(mockTrack).toHaveBeenCalledWith('screener_results_save', { save_channel: 'benji_sms', save_action: 'open' });
+
+    await userEvent.click(screen.getByRole('button', { name: 'Close the form' }));
+    expect(screen.queryByRole('dialog', { name: 'Text with Benji form' })).not.toBeInTheDocument();
+  });
+
+  it('tells someone who has texted Benji that it can see those texts', async () => {
+    mockHistory.mockResolvedValue(conversationWith(SMS_TURNS));
+    renderWithFlags({ benji_sms: true });
+    await openWidget();
+
+    expect(await screen.findByText(SMS_NOTE)).toBeInTheDocument();
+  });
+
+  it('learns of the texts from the start response too', async () => {
+    mockStart.mockResolvedValue(conversationWith(SMS_TURNS));
+    renderWithFlags({ benji_sms: true });
+    await openAndSend();
+
+    expect(await screen.findByText(SMS_NOTE)).toBeInTheDocument();
+  });
+
+  it.each([
+    ['no sibling', null],
+    ['an older response without the field', undefined],
+    ['an invitation nobody answered', { ...SMS_TURNS, message_count: 1, user_message_count: 0 }],
+    ['a sibling that is not SMS', { ...SMS_TURNS, channel: 'web' }],
+  ])('has no note for %s', async (_, activity) => {
+    mockHistory.mockResolvedValue(conversationWith(activity));
+    renderWithFlags({ benji_sms: true });
+    await openWidget();
+
+    await waitFor(() => expect(mockHistory).toHaveBeenCalled());
+    // Let the history read settle, so a note it would add has rendered.
+    await act(async () => {});
+    expect(screen.queryByText(SMS_NOTE)).not.toBeInTheDocument();
+  });
+
+  it('has no note with benji_sms off, even with texts', async () => {
+    mockHistory.mockResolvedValue(conversationWith(SMS_TURNS));
+    renderWithFlags({});
+    await openWidget();
+
+    await waitFor(() => expect(mockHistory).toHaveBeenCalled());
+    // Let the history read settle, so a note it would add has rendered.
+    await act(async () => {});
+    expect(screen.queryByText(SMS_NOTE)).not.toBeInTheDocument();
   });
 });

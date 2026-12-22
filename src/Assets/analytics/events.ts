@@ -196,8 +196,10 @@ export interface ScreenerEventMap {
   // `save_language` is the language the message is composed in, which can differ
   // from the language the screener was taken in. Absent on copy_link, which
   // sends no message.
+  // `benji_sms`: a text that also starts a Benji SMS conversation (the consent box
+  // ticked on the SMS form, or "Text with Benji" in the chat widget).
   screener_results_save: {
-    save_channel?: 'email' | 'sms' | 'copy_link';
+    save_channel?: 'email' | 'sms' | 'copy_link' | 'benji_sms';
     save_language?: string;
     save_action: 'open' | 'send' | 'close' | 'back' | 'language_selected';
   };
