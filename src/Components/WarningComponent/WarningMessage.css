@@ -13,10 +13,10 @@
 }
 
 .warning-icon {
-  min-width: 2rem;
-  min-height: 2rem;
-  width: 2rem;
-  height: 2rem;
+  min-width: 32px;
+  min-height: 32px;
+  width: 32px;
+  height: 32px;
   color: var(--warning-message-accent);
 }
 
@@ -27,6 +27,12 @@
 
 .warning-icon path {
   stroke: #ffffff;
+}
+
+/* Let a long email address or URL wrap instead of running past the edge of the box on phones. */
+.warning-message p {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .warning-message-link {
@@ -45,9 +51,9 @@
   }
 
   .warning-icon {
-    min-width: 1.5rem;
-    min-height: 1.5rem;
-    width: 1.5rem;
-    height: 1.5rem;
+    min-width: 24px;
+    min-height: 24px;
+    width: 24px;
+    height: 24px;
   }
 }
