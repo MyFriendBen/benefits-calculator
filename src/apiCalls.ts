@@ -20,6 +20,7 @@ const translationsEndpoint = `${domain}/api/translations/`;
 const screensEndpoint = `${domain}/api/screens/`;
 const userEndpoint = `${domain}/api/users/`;
 const messageEndpoint = `${domain}/api/messages/`;
+const benjiOnrampEndpoint = `${domain}/api/assistant/sms/onramp/`;
 const apiProgramCategoriesEndPoint = `${domain}/api/program_categories/`;
 const apiUrgentNeedTypesEndpoint = `${domain}/api/urgent_need_types/`;
 export const configEndpoint = `${domain}/api/configuration/`;
@@ -78,6 +79,42 @@ const postMessage = async (messageData: SendMessageRequestData) => {
     }
     return response.json();
   });
+};
+
+export type BenjiOnrampRequestData = {
+  screen: string;
+  /** E.164, +1 only. */
+  phone: string;
+  /** The language the texts and the SMS conversation use. */
+  language: string;
+  /** What the results page shows, as for the web start: see `startAssistantConversation`. */
+  visible_programs?: AssistantVisibleProgram[];
+};
+
+export type BenjiOnrampResponse = {
+  /**
+   * `invited`: a new binding, the results link and the invitation to reply.
+   * `resent`: the same screen again. `results_only`: a shared phone, so the results
+   * link without the invitation.
+   */
+  outcome: 'invited' | 'resent' | 'results_only';
+  invited: boolean;
+};
+
+// Texts the results link and the invitation to reply to Benji (MFB-3059). Only called
+// with the Benji consent sentence ticked, so `consent` is always true; unticked, the
+// form posts to `postMessage` as it always has. A refusal throws an HttpError carrying
+// the body's `code`, since two 429s (throttled, daily cap) need different words.
+const postBenjiOnramp = async (data: BenjiOnrampRequestData): Promise<BenjiOnrampResponse> => {
+  const response = await fetch(benjiOnrampEndpoint, {
+    method: 'POST',
+    body: JSON.stringify({ ...data, consent: true }),
+    headers: header,
+  });
+  if (!response.ok) {
+    throw await HttpError.fromResponseWithCode(response);
+  }
+  return response.json() as Promise<BenjiOnrampResponse>;
 };
 
 const getScreen = async (uuid: string) => {
@@ -326,6 +363,17 @@ export interface AssistantApiMessage {
   rating_reason?: AssistantRatingReason | null;
 }
 
+// The screen's other conversation (its SMS one, seen from the web), when it has turns.
+// ai-service sends the one with the latest message.
+export interface AssistantSiblingActivity {
+  channel: string;
+  status: string;
+  message_count: number;
+  // What the person sent, Benji's replies left out.
+  user_message_count: number;
+  last_message_at: string;
+}
+
 export interface AssistantConversationResponse {
   conversation_id: string;
   screen_uuid: string;
@@ -333,6 +381,9 @@ export interface AssistantConversationResponse {
   mode: string;
   prompt_version: string;
   messages: AssistantApiMessage[];
+  // Optional: absent from responses made before ai-service sent it, and null when the
+  // screen has no other conversation with turns.
+  sibling_activity?: AssistantSiblingActivity | null;
 }
 
 export interface AssistantMessageResponse {
@@ -483,6 +534,7 @@ export {
   putScreen,
   putUser,
   postMessage,
+  postBenjiOnramp,
   getEligibility,
   getAllLongTermPrograms,
   getAllNearTermPrograms,

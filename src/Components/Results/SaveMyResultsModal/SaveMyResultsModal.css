@@ -133,3 +133,26 @@
   gap: 1rem;
   width: 100%;
 }
+
+/* The Benji consent sentence (MFB-3060). Left-aligned and small, as legal text under a field. */
+.save-my-results-benji-consent {
+  width: 100%;
+  margin-top: 0.25rem;
+  text-align: left;
+}
+
+.save-my-results-benji-consent .MuiFormControlLabel-root {
+  align-items: flex-start;
+  margin-left: 0;
+  margin-right: 0;
+}
+
+.save-my-results-benji-consent .MuiCheckbox-root {
+  padding: 0 0.5rem 0 0;
+}
+
+.save-my-results-benji-consent .MuiFormControlLabel-label {
+  font-family: var(--font-body);
+  font-size: 0.85rem;
+  line-height: 1.4;
+}

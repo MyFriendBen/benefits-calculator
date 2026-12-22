@@ -12,6 +12,8 @@ import { useTrackEvent } from '../../../Assets/analytics';
 import '../shared/ModalShell.css';
 import SaveViaEmailForm from './SaveViaEmailForm';
 import SaveViaSMSForm from './SaveViaSMSForm';
+import BenjiPrivacyNote from './BenjiPrivacyNote';
+import { useBenjiSmsOnramp } from '../Chatbot/benjiSmsOnrampContext';
 
 type SaveView = 'language' | 'options' | 'email' | 'sms' | 'success';
 
@@ -38,6 +40,10 @@ const SaveMyResultsModal = ({ onClose }: SaveMyResultsModalProps) => {
   // user is reading.
   const [messageLanguage, setMessageLanguage] = useState(readingLanguage);
   const track = useTrackEvent();
+  // Null unless both `benbot` and `benji_sms` are on: then the SMS form is today's.
+  const benjiSmsOnramp = useBenjiSmsOnramp();
+  // Whether the Benji box is ticked, so the privacy note says what is actually kept.
+  const [benjiTicked, setBenjiTicked] = useState(false);
 
   const handleClose = () => {
     track('screener_results_save', { save_action: 'close' });
@@ -46,6 +52,8 @@ const SaveMyResultsModal = ({ onClose }: SaveMyResultsModalProps) => {
 
   const handleBack = () => {
     track('screener_results_save', { save_action: 'back' });
+    // Leaving the SMS form unmounts it, and its box comes back unticked.
+    setBenjiTicked(false);
     setView((current) => (current === 'options' ? 'language' : 'options'));
   };
 
@@ -168,9 +176,12 @@ const SaveMyResultsModal = ({ onClose }: SaveMyResultsModalProps) => {
       {view === 'sms' && (
         <SaveViaSMSForm
           language={messageLanguage}
-          onSuccess={() => {
+          benjiConsent={benjiSmsOnramp === null ? 'off' : 'optional'}
+          visiblePrograms={benjiSmsOnramp?.visiblePrograms}
+          onBenjiConsentChange={setBenjiTicked}
+          onSuccess={(via) => {
             track('screener_results_save', {
-              save_channel: 'sms',
+              save_channel: via,
               save_language: messageLanguage,
               save_action: 'send',
             });
@@ -179,13 +190,17 @@ const SaveMyResultsModal = ({ onClose }: SaveMyResultsModalProps) => {
         />
       )}
 
-      {(view === 'email' || view === 'sms') && (
-        <p className="save-my-results-privacy-note">
-          <FormattedMessage
-            id="saveMyResults.privacyNote"
-            defaultMessage="*Your contact information will only be used to send your results. We will not store your email address or cell phone number."
-          />
-        </p>
+      {view === 'sms' && benjiTicked ? (
+        <BenjiPrivacyNote />
+      ) : (
+        (view === 'email' || view === 'sms') && (
+          <p className="save-my-results-privacy-note">
+            <FormattedMessage
+              id="saveMyResults.privacyNote"
+              defaultMessage="*Your contact information will only be used to send your results. We will not store your email address or cell phone number."
+            />
+          </p>
+        )
       )}
     </ModalShell>
   );
