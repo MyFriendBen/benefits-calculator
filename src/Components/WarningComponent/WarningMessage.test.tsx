@@ -47,4 +47,12 @@ describe('WarningMessage', () => {
 
     expect(screen.getByText('Apply at your county office.')).toBeInTheDocument();
   });
+
+  it('shows a decorative info icon that screen readers skip', () => {
+    const { container } = renderWarning('Apply at your county office.');
+    const icon = container.querySelector('.warning-icon');
+
+    expect(icon).toHaveClass('lucide-info');
+    expect(icon).toHaveAttribute('aria-hidden', 'true');
+  });
 });

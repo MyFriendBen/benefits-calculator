@@ -1,22 +1,59 @@
+/* Fixed colors, not the white label's theme: they are chosen together to meet WCAG AA contrast. */
 .warning-message {
+  --warning-message-accent: #1b4b8f;
+
   padding: 1rem;
   display: flex;
   gap: 1rem;
-  border: 1px solid #978398;
+  border: 1px solid #5b84bd;
   border-radius: 0.5rem;
-  background-color: var(--hover-color);
+  background-color: #e8f1fb;
   align-items: center;
   width: 100%;
 }
 
 .warning-icon {
-  min-width: 2rem;
-  min-height: 2rem;
-  width: 2rem;
-  height: 2rem;
-  color: #ff0000;
+  min-width: 32px;
+  min-height: 32px;
+  width: 32px;
+  height: 32px;
+  color: var(--warning-message-accent);
+}
+
+/* The icon is an outline by default: fill the circle and draw the "i" in white. */
+.warning-icon circle {
+  fill: currentColor;
+}
+
+.warning-icon path {
+  stroke: #ffffff;
+}
+
+/* Let a long email address or URL wrap instead of running past the edge of the box on phones. */
+.warning-message p {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .warning-message-link {
   padding-left: 0.25rem;
+}
+
+.warning-message .link-color,
+.warning-message .link-color:hover {
+  color: var(--warning-message-accent);
+}
+
+/* Mobile - 767px and below */
+@media (max-width: 767px) {
+  .warning-message {
+    align-items: flex-start;
+  }
+
+  .warning-icon {
+    min-width: 24px;
+    min-height: 24px;
+    width: 24px;
+    height: 24px;
+  }
 }
