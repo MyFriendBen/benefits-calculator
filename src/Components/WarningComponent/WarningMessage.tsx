@@ -32,7 +32,7 @@ const WarningMessage = ({ warning }: WarningMessageProps) => {
 
   return (
     <div className="warning-message">
-      <Icon name="triangle-alert" className="warning-icon" />
+      <Icon name="info" className="warning-icon" strokeWidth={2} />
       <p>
         <ResultsTranslate translation={warning.message} values={warningValues()} />
         {translatedLink !== '' && (
