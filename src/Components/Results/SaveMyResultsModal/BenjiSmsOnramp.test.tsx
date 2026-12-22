@@ -222,7 +222,7 @@ describe('On-ramp refusals', () => {
 
     expect(
       await screen.findByText(
-        "We can't send any more texts to Benji right now. Please try again later. Wait time: 45 minutes",
+        "We can't send any more texts right now. Please try again later. Wait time: 45 minutes",
       ),
     ).toBeInTheDocument();
   });

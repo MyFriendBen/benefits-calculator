@@ -22,8 +22,9 @@ type UseBenjiOnrampSubmitReturn = {
 };
 
 // The on-ramp's refusals that need their own words (benefits-api
-// docs/BENJI_SMS_ONRAMP.md). Everything else is "try again": a conflict really is
-// worth a retry, and the rest (flag off, Twilio down) are nothing the person can fix.
+// docs/BENJI_SMS_ONRAMP.md). Everything else is "try again", as Save My Results
+// says: right for a conflict or a failed send, though not for the rare 10-digit
+// number the API won't read as a US number (`invalid_phone`).
 const DAILY_CAP = 'onramp_daily_cap';
 const THROTTLED = 'onramp_throttled';
 // Also what a number that texted STOP gets: the API answers the two alike on purpose,
@@ -62,7 +63,7 @@ export function useBenjiOnrampSubmit({
     if (error.code === THROTTLED) {
       const limited = formatMessage({
         id: 'saveMyResults.benjiThrottled',
-        defaultMessage: "We can't send any more texts to Benji right now. Please try again later.",
+        defaultMessage: "We can't send any more texts right now. Please try again later.",
       });
       const wait = error.retryAfterSeconds === null ? null : formatWaitTime(error.retryAfterSeconds, locale);
       if (wait === null) {
