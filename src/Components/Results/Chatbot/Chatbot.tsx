@@ -621,9 +621,13 @@ export function ChatbotProvider({ visiblePrograms, greetingTotal, children }: Pr
     getAssistantHistory(uuid)
       .then((conversation) => {
         if (!conversation) return;
-        // Before the empty check: a person who only ever texted has SMS turns and an
-        // empty web transcript.
-        setTextedBenji(hasTextedBenji(conversation.sibling_activity));
+        // Before the empty check: a web conversation can exist with no turns of its own.
+        // Someone who has only ever texted has no web conversation, so this read 404s and
+        // the note waits for the start response on their first message: ai-service's 404
+        // carries no `sibling_activity`.
+        // Only ever turns on: texts the person sent don't go away, and the history read can
+        // land after a newer start response.
+        setTextedBenji((before) => before || hasTextedBenji(conversation.sibling_activity));
         if (conversation.messages.length === 0) return;
         // Rating only — NOT conversationIdRef, for the reason in (1) above and at the
         // ref's own declaration.
@@ -672,7 +676,7 @@ export function ChatbotProvider({ visiblePrograms, greetingTotal, children }: Pr
         .then((res) => {
           conversationIdRef.current = res.conversation_id;
           ratingConversationIdRef.current = res.conversation_id;
-          setTextedBenji(hasTextedBenji(res.sibling_activity));
+          setTextedBenji((before) => before || hasTextedBenji(res.sibling_activity));
           applyServerMessages(res.messages);
           return res.conversation_id;
         })

@@ -154,6 +154,7 @@ const SaveViaSMSForm = ({
                       clearApiError();
                     }}
                     inputProps={{
+                      'aria-required': benjiConsent === 'required',
                       'aria-invalid': errors.benjiConsent !== undefined,
                       'aria-describedby': errors.benjiConsent !== undefined ? 'benji-consent-error' : undefined,
                     }}

@@ -118,6 +118,7 @@ describe('Save My Results with the Benji flags on', () => {
 
     const box = screen.getByRole('checkbox', { name: CONSENT });
     expect(box).not.toBeChecked();
+    expect(box).toHaveAttribute('aria-required', 'false');
     expect(screen.getByText(STORE_NOTE)).toBeInTheDocument();
   });
 
@@ -258,6 +259,7 @@ describe('Text with Benji', () => {
 
   it('requires the consent sentence', async () => {
     openTextWithBenji();
+    expect(screen.getByRole('checkbox', { name: CONSENT })).toHaveAttribute('aria-required', 'true');
     typePhone();
     send();
 

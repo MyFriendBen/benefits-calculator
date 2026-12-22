@@ -1687,7 +1687,7 @@ describe('Benji by text (MFB-3060)', () => {
     expect(screen.queryByRole('dialog', { name: 'Text with Benji form' })).not.toBeInTheDocument();
   });
 
-  it('tells someone who has texted Benji that it can see those texts', async () => {
+  it('tells a returning web user who has also texted Benji that it can see those texts', async () => {
     mockHistory.mockResolvedValue(conversationWith(SMS_TURNS));
     renderWithFlags({ benji_sms: true });
     await openWidget();
@@ -1695,10 +1695,19 @@ describe('Benji by text (MFB-3060)', () => {
     expect(await screen.findByText(SMS_NOTE)).toBeInTheDocument();
   });
 
-  it('learns of the texts from the start response too', async () => {
+  it('learns of the texts from the start response when there is no web conversation yet', async () => {
+    // Someone who has only texted: the history read 404s (null), so the note can only
+    // come from the start response on their first message.
+    mockHistory.mockResolvedValue(null);
     mockStart.mockResolvedValue(conversationWith(SMS_TURNS));
     renderWithFlags({ benji_sms: true });
-    await openAndSend();
+    await openWidget();
+    await waitFor(() => expect(mockHistory).toHaveBeenCalled());
+    await act(async () => {});
+    expect(screen.queryByText(SMS_NOTE)).not.toBeInTheDocument();
+
+    await userEvent.type(screen.getByRole('textbox'), 'hello');
+    await userEvent.keyboard('{Enter}');
 
     expect(await screen.findByText(SMS_NOTE)).toBeInTheDocument();
   });
@@ -1717,6 +1726,20 @@ describe('Benji by text (MFB-3060)', () => {
     // Let the history read settle, so a note it would add has rendered.
     await act(async () => {});
     expect(screen.queryByText(SMS_NOTE)).not.toBeInTheDocument();
+  });
+
+  it('keeps the note when an older history read lands after the start response', async () => {
+    let resolveHistory: (value: ReturnType<typeof conversationWith>) => void = () => {};
+    mockHistory.mockReturnValue(new Promise((resolve) => (resolveHistory = resolve)) as never);
+    mockStart.mockResolvedValue(conversationWith(SMS_TURNS));
+    renderWithFlags({ benji_sms: true });
+    await openAndSend();
+    expect(await screen.findByText(SMS_NOTE)).toBeInTheDocument();
+
+    // Read before the person's text arrived.
+    await act(async () => resolveHistory(conversationWith(null)));
+
+    expect(screen.getByText(SMS_NOTE)).toBeInTheDocument();
   });
 
   it('has no note with benji_sms off, even with texts', async () => {
