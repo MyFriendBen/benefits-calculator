@@ -239,7 +239,7 @@ export const Zipcode = () => {
               />
             ) : (
               <FormControl sx={{ mt: 1, mb: 2, minWidth: 210, maxWidth: '100%' }} error={errors.county !== undefined}>
-                <InputLabel id="county">
+                <InputLabel id="county-select-label">
                   <OverrideableTranslation id="questions.zipcode-a-inputLabel" defaultMessage="County" />
                 </InputLabel>
                 <Controller

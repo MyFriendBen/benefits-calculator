@@ -79,4 +79,10 @@ describe('SelectStatePage', () => {
 
     expect(openStateDropdown()).toEqual(['Kansas', 'Missouri']);
   });
+
+  it('names the dropdown for screen readers', () => {
+    renderPage([]);
+
+    expect(screen.getByRole('button', { name: /state/i })).toHaveAttribute('aria-haspopup', 'listbox');
+  });
 });
