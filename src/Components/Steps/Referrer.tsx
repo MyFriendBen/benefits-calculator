@@ -170,7 +170,7 @@ export default function ReferralSourceStep() {
       </QuestionQuestion>
       <form onSubmit={handleSubmit(formSubmitHandler)}>
         <FormControl sx={{ mt: 1, mb: 2, minWidth: 210, maxWidth: '100%' }} error={errors.referralSource !== undefined}>
-          <InputLabel id="county">
+          <InputLabel id="referral-source-select-label">
             <FormattedMessage id="qcc.createReferralDropdownMenu-label" defaultMessage="Referral Source" />
           </InputLabel>
           <Controller
@@ -180,7 +180,7 @@ export default function ReferralSourceStep() {
               <>
                 <Select
                   {...field}
-                  labelId="county-select-label"
+                  labelId="referral-source-select-label"
                   id="referral-source-select"
                   label={
                     <FormattedMessage id="qcc.createReferralDropdownMenu-label" defaultMessage="Referral Source" />
