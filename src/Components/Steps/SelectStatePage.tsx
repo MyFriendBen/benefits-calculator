@@ -119,7 +119,7 @@ const SelectStatePage = () => {
       </QuestionDescription>
       <form onSubmit={handleSubmit(submitHandler)}>
         <FormControl sx={{ mt: 1, mb: 2, minWidth: 210, maxWidth: '100%' }} error={errors.state !== undefined}>
-          <InputLabel>
+          <InputLabel id="state-select-label">
             <FormattedMessage id="stateStep.placeholder" defaultMessage="State" />
           </InputLabel>
           <Controller
@@ -130,7 +130,7 @@ const SelectStatePage = () => {
               <>
                 <Select
                   {...field}
-                  labelId="county-select-label"
+                  labelId="state-select-label"
                   id="state-source-select"
                   label={<FormattedMessage id="stateStep.placeholder" defaultMessage="State" />}
                 >
